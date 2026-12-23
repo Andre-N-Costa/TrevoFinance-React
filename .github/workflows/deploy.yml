@@ -46,11 +46,17 @@ jobs:
       - name: Build the app into dist/
         run: npm run build
 
+      # "Re-run jobs" keeps the package of the first try, and two packages with
+      # the same name give an error. So the name has the number of the try:
+      # github-pages-1, github-pages-2...
       - name: Send dist/ to GitHub Pages
         uses: actions/upload-pages-artifact@v4
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: dist
 
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
