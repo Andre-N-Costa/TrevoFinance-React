@@ -2,6 +2,7 @@
 // Theme, colour and language, plus the backup and delete data cards.
 
 import { useRef, useState } from "react";
+import Icon from "../components/Icon.jsx";
 import { exportBackupFile, readBackupFile } from "../Backup.js";
 import { accent_colors, languages, themes } from "../Settings.js";
 import { createEmptyData } from "../Storage.js";
@@ -51,11 +52,9 @@ export default function SettingsScreen({
 
       <BackupCard app_data={app_data} setAppData={setAppData} />
       <DeleteDataCard setAppData={setAppData} />
-
-      <footer className="app_version">
-        <p>{getText("app.name")}</p>
-        <p>{getText("settings.version", app_version)}</p>
-      </footer>
+      <p className="muted app_version">
+        {getText("app.name")} · {getText("settings.version", app_version)}
+      </p>
     </>
   );
 }
@@ -131,7 +130,9 @@ function BackupCard({ app_data, setAppData }) {
 
   return (
     <div className="card backup">
-      <h2>{getText("backup.title")}</h2>
+      <h2>
+        <Icon name="folder" /> {getText("backup.title")}
+      </h2>
       <p className="muted">{getText("backup.explanation")}</p>
       <button className="secondary" type="button" onClick={onExport}>
         {getText("backup.export")}

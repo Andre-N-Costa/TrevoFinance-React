@@ -14,9 +14,11 @@ index.html
                  ├─ useAppData() -> loadData() from localStorage
                  ├─ useSettings() -> theme, colour, language
                  ├─ useToday()    -> "2026-12-22", new when you come back another day
-                 ├─ <TopBar>        title + 5 pills
-                 └─ <SwipeScreens>  5 <section> side by side
-                      └─ <MonthScreen> <NextMonthScreen> <HistoryScreen> <ServicesScreen> <SettingsScreen>
+                 ├─ <TopBar>        5 titles in the same place, only the active one is visible
+                 ├─ <SwipeScreens>  5 <section> side by side
+                 │    └─ <MonthScreen> <NextMonthScreen> <HistoryScreen> <ServicesScreen> <SettingsScreen>
+                 │         each one starts with a <TotalsCard>, except Settings
+                 └─ <TabBar>        5 buttons at the bottom, each with an <Icon>
 ```
 
 ## React in one line
@@ -24,30 +26,29 @@ index.html
 A component is a function that returns what to draw. When its **state**
 (`useState`) changes, React calls the function again and updates the page.
 Data goes down to children as **props**; children tell the parent about a
-change by calling a function the parent gave them (`onTabTap`, `onSwipeToTab`).
+change by calling a function the parent gave them (`onTabTap`, `onTabInView`).
 
 ## Flows
 
 ```
-tap pill "Services"
-  TopBar: onClick -> onTabTap("services")
-  App: setActiveTabName("services")  -> React redraws App
-    TopBar: pill lit, title "Services", useEffect scrolls pill into view
-    SwipeScreens: useEffect sees the new tab -> screens_element.scrollTo(...)
+tap "Services" in the bar at the bottom
+  TabBar: onClick -> onTabTap(3)
+  App: slideToTab(3) -> screens_element.scrollTo(...) -> the screens move (below)
 
-swipe to the next screen
-  SwipeScreens: onScroll fires many times -> waits until 100 ms with no scroll
-    -> onSwipeToTab(getVisibleTabName())
-  App: setActiveTabName(...) -> pill and title follow
-    SwipeScreens: useEffect sees the screen is already there -> does nothing
+the screens move (swipe, or after a tap)
+  SwipeScreens: onScroll -> onTabInView(the tab that fills most of the space)
+  App: setActiveTabName(...) -> React redraws App (only if the tab changed)
+    TabBar: the button of that tab gets the class "active" (main colour)
+    TopBar: its title gets the class "active" -> Styles.css fades it in, and the old one out
 
 setAppData(new_data)  (any screen that changes data)
   App: app_data changes -> React redraws the screens
   UseAppData: useEffect sees the change -> saveData(app_data) -> localStorage
 
-tap a service in the list (or "Add service")
-  ServicesScreen: setEditingId(service.id)  (or "new")
-    -> React redraws -> <ServiceForm> appears, filled in (or empty)
+tap a service in the list (or the "+" at the top)
+  ServicesScreen: setEditingId(service.id)  (the "+" is in App: setEditingId("new"))
+    -> React redraws -> <ServiceForm> appears, filled in (or empty),
+       and scrolls until it is visible
 
 type in the form
   ServiceForm: onChange -> setName / setSubservices / setMembers
@@ -82,7 +83,7 @@ tap a person
   MonthScreen: markReceived / unmarkReceived -> setAppData(...)
 
 tap ‹ or ›
-  MonthScreen: setShownMonth(addMonths(shown_month, -1 or 1)) -> drawn for that month
+  App: setShownMonth(addMonths(shown_month, -1 or 1)) -> drawn for that month
 
 "Next month" is drawn
   NextMonthScreen: getNextMonthEstimate(app_data) -> rows + totals  (only shows data)
@@ -132,19 +133,21 @@ caches starting with `TrevoFinance-React-`.
 | `vite.config.js` | Vite settings; `base` = path on GitHub Pages; puts the service worker in `dist/` |
 | `.github/workflows/deploy.yml` | Builds and publishes on every push to main |
 | `public/` | `manifest.json` and icons (install on the iPhone); copied to `dist/` as they are |
-| `.vscode/launch.json` | VS Code Run button (F5): starts the app server (Vite), then opens the app in Edge |
+| `.vscode/launch.json` | VS Code Run button (F5): starts the app server (Vite), then opens the app (Windows: Edge; Linux: default browser) |
 | `src/Main.jsx` | Applies the settings, starts React, registers the service worker |
-| `src/App.jsx` | List of tabs; keeps `active_tab_name`, `app_data`, `settings`, `today_text` |
-| `src/components/TopBar.jsx` | Title and pills; calls `onTabTap` |
-| `src/components/SwipeScreens.jsx` | Sideways scroll with snap; calls `onSwipeToTab` |
+| `src/App.jsx` | List of tabs; keeps `active_tab_name`, `app_data`, `settings`, `today_text`, and what the top bar buttons change: `shown_month`, `editing_id` |
+| `src/components/SwipeScreens.jsx` | Sideways scroll with snap; calls `onTabInView` |
+| `src/components/TabBar.jsx` | Bar at the bottom, one button per tab; calls `onTabTap` |
+| `src/components/Icon.jsx` | Every icon: `<Icon name="clock" />`. They come from [SVG Repo](https://www.svgrepo.com/) (made by Iconsax, MIT License) |
+| `src/components/TopBar.jsx` | Coloured bar at the top, always in place: the title of the active tab and up to two buttons |
+| `src/components/TotalsCard.jsx` | White card with the totals of a screen, each one with its name |
 | `src/components/ServiceForm.jsx` | Form to add/edit/delete a service; keeps what you type in its own state |
 | `src/components/AmountInput.jsx` | ATM-style money field; the parent keeps the value, in cents |
 | `src/components/ServiceCard.jsx` | Card of one service in "This month": status, payments and people |
 | `src/components/PaymentForm.jsx` | Form to mark as paid, change the amount or undo |
-| `src/components/DirectDebitIcon.jsx` | The direct debit drawing (SVG) |
-| `src/screens/MonthScreen.jsx` | "This month": totals and cards; keeps `shown_month` and `open_payment` |
-| `src/screens/ServicesScreen.jsx` | List of services; keeps `editing_id` (which one is open in the form) |
-| `src/components/TextWithAmount.jsx` | A text with a bold amount in the place of `{0}` |
+| `src/components/DirectDebitIcon.jsx` | The direct debit icon: arrows in a purple circle |
+| `src/screens/MonthScreen.jsx` | "This month": totals and cards; keeps `open_payment` |
+| `src/screens/ServicesScreen.jsx` | List of services and the form (`editing_id`, which one is open, is in App) |
 | `src/screens/NextMonthScreen.jsx` | "Next month": expected amounts; no state |
 | `src/screens/HistoryScreen.jsx` | "History": total per month; keeps `opened_month` |
 | `src/screens/SettingsScreen.jsx` | "Settings": theme, colour, language, backup, delete data, version |

@@ -1,8 +1,8 @@
 // ServicesScreen.jsx: the "Services" screen.
 // Shows the list of services and the form to add, edit or delete one.
 
-import { useState } from "react";
 import ServiceForm from "../components/ServiceForm.jsx";
+import TotalsCard from "../components/TotalsCard.jsx";
 import {
   formatMoney,
   getServiceAmount,
@@ -12,16 +12,24 @@ import {
 import { addService, updateService, deleteService } from "../DataChanges.js";
 import { getText } from "../TextProperties.js";
 
-export default function ServicesScreen({ app_data, setAppData }) {
-  // Which service is open in the form:
-  // null = form closed, "new" = adding one, or the id of the one being edited.
-  const [editing_id, setEditingId] = useState(null);
-
+// editing_id: which service is open in the form (null, "new" or its id).
+// The + of the top bar changes it too, so App.jsx keeps it.
+export default function ServicesScreen({
+  app_data,
+  setAppData,
+  editing_id,
+  setEditingId,
+  is_form_open,
+}) {
   const services = sortByDueDay(app_data.services);
   const editing_service =
     services.find((service) => service.id === editing_id) || null;
-  // Closed too when the service no longer exists (data deleted or imported)
-  const is_form_open = editing_id === "new" || editing_service !== null;
+
+  // The usual cost of all the services together
+  const month_cost = services.reduce(
+    (total, service) => total + getServiceAmount(service),
+    0,
+  );
 
   function closeForm() {
     setEditingId(null);
@@ -44,6 +52,16 @@ export default function ServicesScreen({ app_data, setAppData }) {
 
   return (
     <>
+      <TotalsCard
+        totals={[
+          {
+            label: getText("services.month_cost_label"),
+            value: formatMoney(month_cost),
+          },
+          { label: getText("services.count_label"), value: services.length },
+        ]}
+      />
+
       <div className="card list">
         {services.length === 0 && (
           <p className="muted">{getText("services.empty")}</p>
@@ -57,15 +75,7 @@ export default function ServicesScreen({ app_data, setAppData }) {
         ))}
       </div>
 
-      {!is_form_open ? (
-        <button
-          className="primary"
-          type="button"
-          onClick={() => setEditingId("new")}
-        >
-          {getText("services.add")}
-        </button>
-      ) : (
+      {is_form_open && (
         // A different key makes React start a fresh form for each service
         <ServiceForm
           key={editing_id}

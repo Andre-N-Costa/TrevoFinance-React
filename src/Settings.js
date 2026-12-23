@@ -38,14 +38,14 @@ export function saveSettings(settings) {
 // Puts the settings to work:
 //   <html data-theme="dark">  -> Styles.css picks the dark colours
 //   --accent                  -> every blue thing in Styles.css uses it
+//   theme-color (index.html)  -> the browser bar gets the same colour
 //   language                  -> getText() returns the texts in that language
 export function applySettings(settings) {
   const page_element = document.documentElement; // the <html> element
   page_element.dataset.theme = settings.theme;
-  page_element.style.setProperty(
-    "--accent",
-    accent_colors[settings.accentColor],
-  );
+  const accent_color = accent_colors[settings.accentColor];
+  page_element.style.setProperty("--accent", accent_color);
+  document.querySelector('meta[name="theme-color"]').content = accent_color;
   setTextLanguage(settings.language);
   page_element.lang = getText("common.locale");
 }

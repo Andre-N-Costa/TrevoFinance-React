@@ -13,7 +13,7 @@ First time only, in the terminal (downloads React and Vite into node_modules/):
 npm.cmd install
 ```
 
-Then, in VS Code, press **F5** (or Run > Start Debugging). The app opens in Edge.
+Then, in VS Code, press **F5** (or Run > Start Debugging). The app opens in Edge (on Linux, in the default browser).
 
 Without VS Code: `npm.cmd run dev`, then open
 http://localhost:5173/TrevoFinance-React/
@@ -61,14 +61,16 @@ src/
     UseSettings.js         the same for the settings
     UseToday.js            today's date
   components/
-    TopBar.jsx             title and tab pills
     SwipeScreens.jsx       screens side by side, swipe to change
+    TopBar.jsx             coloured bar at the top: the title of the tab
+    TabBar.jsx             bar at the bottom: one button per tab
+    Icon.jsx               every icon of the app
+    TotalsCard.jsx         white card with the totals of a screen
     ServiceForm.jsx        form to add, edit or delete a service
     AmountInput.jsx        money field: type only digits
     ServiceCard.jsx        card of a service in "This month"
     PaymentForm.jsx        form to mark a payment as paid
     DirectDebitIcon.jsx    the direct debit icon
-    TextWithAmount.jsx     a text with a bold amount inside
   screens/
     MonthScreen.jsx        "This month": totals and cards to pay
     NextMonthScreen.jsx    "Next month": what you expect to pay
@@ -79,3 +81,12 @@ src/
     Text_pt.properties     every text in Portuguese
     Text_en.properties     every text in English (same keys)
 ```
+
+## Icons
+
+The icons inside the app come from [SVG Repo](https://www.svgrepo.com/).
+They were made by [Iconsax](https://github.com/lusaxweb/iconsax) and are free
+to use (MIT License).
+
+They are all in `src/components/Icon.jsx`. To add one, copy its `<path>` lines
+there with a new name, then use it anywhere: `<Icon name="clock" />`.

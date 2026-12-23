@@ -13,6 +13,7 @@
 //   Your real cost 199,00 € · 3,00 € still to receive
 
 import DirectDebitIcon from "./DirectDebitIcon.jsx";
+import Icon from "./Icon.jsx";
 import { formatMoney, getDayAndMonth, isOverdue } from "../Calculations.js";
 import { getText } from "../TextProperties.js";
 
@@ -127,6 +128,7 @@ function Members({ row, onMemberTap }) {
         ))}
       </div>
       <div className="card_real_cost">
+        <Icon name="money_receive" />{" "}
         {getText("month.real_cost")}{" "}
         <strong className="amount">{formatMoney(row.realCost)}</strong> ·{" "}
         {missing > 0

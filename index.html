@@ -15,9 +15,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="TrevoFinance">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <!-- The app also draws behind the clock and the battery (white text there),
+       so the coloured bar goes up to the top edge of the screen -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- Colour of the browser bar. Settings.js changes it to the chosen colour -->
+  <meta name="theme-color" content="#0a84ff">
 </head>
 <body>
   <!-- React draws the whole app inside this div (see src/Main.jsx) -->

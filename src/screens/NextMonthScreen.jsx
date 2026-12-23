@@ -3,37 +3,28 @@
 // the last amount you paid (or its usual amount if never paid).
 // It only shows data, so it has no state of its own.
 
-import TextWithAmount from "../components/TextWithAmount.jsx";
-import {
-  addMonths,
-  formatMoney,
-  getMonthName,
-  getMonthOfDate,
-  getNextMonthEstimate,
-} from "../Calculations.js";
+import Icon from "../components/Icon.jsx";
+import TotalsCard from "../components/TotalsCard.jsx";
+import { formatMoney, getNextMonthEstimate } from "../Calculations.js";
 import { getText } from "../TextProperties.js";
 
-export default function NextMonthScreen({ app_data, today_text }) {
-  const next_month = addMonths(getMonthOfDate(today_text), 1);
+export default function NextMonthScreen({ app_data }) {
   const estimate = getNextMonthEstimate(app_data);
+
+  const totals = [
+    { label: getText("next.total_label"), value: formatMoney(estimate.total) },
+  ];
+  // What you really pay, only when someone pays you back
+  if (estimate.shares > 0) {
+    totals.push({
+      label: getText("next.real_cost"),
+      value: formatMoney(estimate.total - estimate.shares),
+    });
+  }
 
   return (
     <>
-      <div className="card">
-        <strong>{getText("next.header", getMonthName(next_month))}</strong>
-        <div className="summary">
-          <TextWithAmount text_key="next.total" amount={estimate.total} />
-        </div>
-        {/* What you really pay, only when someone pays you back */}
-        {estimate.shares > 0 && (
-          <div className="summary shared_summary">
-            <TextWithAmount
-              text_key="next.real_total"
-              amount={estimate.total - estimate.shares}
-            />
-          </div>
-        )}
-      </div>
+      <TotalsCard totals={totals} />
 
       <div className="card list">
         {estimate.rows.length === 0 && (
@@ -44,7 +35,9 @@ export default function NextMonthScreen({ app_data, today_text }) {
         ))}
       </div>
 
-      <p className="muted note">{getText("next.explanation")}</p>
+      <p className="muted note">
+        <Icon name="info" /> {getText("next.explanation")}
+      </p>
     </>
   );
 }

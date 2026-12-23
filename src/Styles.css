@@ -64,7 +64,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
 }
 
-/* React draws inside #root: it fills the screen, top bar above, screens below.
+/* React draws inside #root: it fills the screen. Top bar, screens, tab bar.
    The page itself does not scroll: each screen scrolls on its own.
    100dvh = the real visible height of the iPhone screen. */
 #root {
@@ -72,39 +72,84 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  /* env(safe-area-inset-*) = space taken by the notch and the home bar */
+  /* env(safe-area-inset-*) = space taken by the notch and the home bar.
+     The part behind the notch has the same colour as the top of the screens. */
   padding-top: env(safe-area-inset-top);
+  background: var(--accent);
 }
 
-.topbar { padding: 12px 0 4px; }
-.topbar h1 { margin: 0; padding: 0 16px; font-size: 32px; }
-
-/* ---------- Tab pills (top) ---------- */
-/* One line of pills that scrolls sideways if it doesn't fit */
-.tabs {
-  display: flex;
-  gap: 8px;
-  padding: 10px 16px 6px;
-  overflow-x: auto;
-  scrollbar-width: none; /* hide the scrollbar */
+/* ---------- Top bar ---------- */
+/* TopBar.jsx. Its colour is the background of #root, so it is the same
+   behind the notch. One row per tab, all in the same place (grid-area 1 / 1). */
+.top_bar { display: grid; overflow: hidden; color: var(--text-on-color); }
+.top_bar div {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px; /* the title stays centred without buttons */
+  align-items: center;
+  min-height: 60px;
+  padding: 0 16px 6px;
+  text-align: center;
+  transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
 }
-.tabs::-webkit-scrollbar { display: none; }
-
-.tabs button {
-  flex: 0 0 auto;
-  padding: 8px 16px;
+/* The rows of the other tabs: invisible, a bit to the side */
+.top_bar .before { opacity: 0; visibility: hidden; transform: translateX(-60px); }
+.top_bar .after { opacity: 0; visibility: hidden; transform: translateX(60px); }
+.top_bar h1 {
+  grid-column: 2;
+  margin: 0;
+  font-size: 26px;
+  white-space: nowrap;
+  animation: title_in 0.3s; /* when the month changes */
+}
+@keyframes title_in { from { opacity: 0; } }
+.top_bar button {
+  height: 44px;
+  padding: 0;
   border: none;
-  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font-size: 32px;
+  line-height: 1;
+}
+
+/* ---------- Tab bar (bottom) ---------- */
+/* 5 columns with the same width, always in the same place */
+.tab_bar {
+  display: flex;
   background: var(--card);
-  color: var(--text);
-  font-size: 15px;
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab_bar button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
   white-space: nowrap;
 }
-.tabs button.active {
-  background: var(--accent);
-  color: var(--text-on-color);
-  font-weight: 600;
+.tab_bar button.active { color: var(--accent); font-weight: 600; }
+
+/* The icon, above the name */
+.tab_bar .icon { display: block; width: 26px; height: 26px; margin: 0 auto 2px; }
+
+/* ---------- Icons (Icon.jsx) ---------- */
+/* As tall as the text next to it. currentColor = the colour of that text */
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em; /* centred with the text */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
+.icon .soft { opacity: 0.6; } /* 0.4 in Iconsax: too light at this size */
+.icon .dot { stroke-width: 2; }
 
 /* ---------- Screens (swipe between them) ---------- */
 /* Side by side; scroll-snap stops each swipe on one whole screen */
@@ -116,6 +161,8 @@ body {
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  background: var(--bg);
+  border-radius: 22px 22px 0 0; /* round corners against the top bar */
 }
 .screens::-webkit-scrollbar { display: none; }
 
@@ -124,8 +171,16 @@ body {
   scroll-snap-align: start;
   scroll-snap-stop: always; /* one swipe = one screen, never skip one */
   overflow-y: auto;          /* each screen scrolls up/down on its own */
-  padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
+  padding: 16px 16px 24px;
+  scroll-padding-top: 16px; /* space above a form that opens */
 }
+
+/* The totals of a screen, side by side (TotalsCard.jsx) */
+.totals { display: flex; text-align: center; }
+.totals p { flex: 1; margin: 0; font-size: 13px; color: var(--muted); }
+.totals p + p { border-left: 1px solid var(--line); }
+.totals strong { display: block; margin-top: 2px; font-size: 19px; color: var(--text); }
+.totals p:first-child strong { color: var(--accent); }
 
 /* A white rounded box, used by every screen */
 .card {
@@ -283,34 +338,6 @@ input {
 .form_error { margin: 8px 0; color: var(--red); font-size: 14px; }
 
 /* ---------- "This month" screen ---------- */
-.month-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 19px;
-}
-.month-nav button {
-  border: none;
-  background: none;
-  color: var(--accent);
-  font-size: 32px;
-  line-height: 1;
-  padding: 0 12px;
-}
-
-/* The three totals side by side: paid / to pay / to receive */
-.month_totals { display: flex; margin-top: 10px; }
-.month_total {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-.month_total strong { font-size: 19px; }
-.month_total span { font-size: 12px; }
-.month_total .late { color: var(--late-text); }
-
 /* Cards of the services: two per line, wide ones take the whole line */
 .month_cards {
   display: grid;
@@ -391,10 +418,14 @@ input {
 /* Direct debit: the icon from DirectDebitIcon.jsx, top right of the card */
 .direct_debit_icon {
   flex: 0 0 24px;
-  width: 24px;
   height: 24px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--purple);
+  color: var(--text-on-color);
 }
-.direct_debit_icon svg { display: block; width: 100%; height: 100%; }
+.direct_debit_icon .icon { display: block; width: 14px; height: 14px; stroke-width: 2.5; }
+.direct_debit_icon .soft { opacity: 1; } /* too small for a lighter part */
 
 /* Payments of a service with subservices: boxes side by side */
 .card_parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -432,9 +463,6 @@ input {
 .card_real_cost strong { color: var(--text); }
 
 /* ---------- "Next month" screen ---------- */
-.summary { margin: 12px 0 8px; color: var(--muted); }
-.summary strong { color: var(--text); }
-.shared_summary { margin-top: 10px; font-size: 14px; }
 .note { font-size: 13px; margin: 8px 4px 0; }
 
 /* Title line of a service with subservices: no line below it, its payments follow */
@@ -514,13 +542,7 @@ input {
 .color_choice.active { border-color: var(--text); }
 
 /* Version at the bottom of the screen: small, grey and centred */
-.app_version {
-  margin: 24px 0 8px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-}
-.app_version p { margin: 2px 0; }
+.app_version { margin: 0; text-align: center; font-size: 13px; }
 
 /* Elements with the "hidden" attribute stay hidden (e.g. the file picker) */
 [hidden] { display: none !important; }

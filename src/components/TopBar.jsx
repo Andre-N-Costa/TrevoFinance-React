@@ -1,39 +1,35 @@
-// TopBar.jsx: the title of the current screen and the row of tab pills.
+// TopBar.jsx: the coloured bar at the top of the app, always in place.
+// It has one row per tab, all in the same spot: a title, and a button on
+// each side (optional). Only the row of the active tab is visible:
+//
+//   ‹     December 2026     ›
+//
+// When the active tab changes, one row fades out and the other fades in.
+// Styles.css does it (.top_bar), with the class of each row:
+//   "before" = its tab is to the left of the active one: hidden, a bit to the left
+//   "active" = visible
+//   "after"  = its tab is to the right: hidden, a bit to the right
 
-import { useEffect, useRef } from "react";
-import { getText } from "../TextProperties.js";
+// rows: one { title, button_before, button_after } per tab, in the same order.
+export default function TopBar({ tabs, active_tab_name, rows }) {
+  const active_index = tabs.findIndex((tab) => tab.name === active_tab_name);
 
-export default function TopBar({ tabs, active_tab_name, onTabTap }) {
-  const active_tab = tabs.find((tab) => tab.name === active_tab_name);
-  const active_pill_ref = useRef(null); // the lit pill's <button>
-
-  // Every time the active tab changes, scroll the pill row so it is visible
-  useEffect(() => {
-    active_pill_ref.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-      inline: "center",
-    });
-  }, [active_tab_name]);
+  function getRowClass(row_index) {
+    if (row_index < active_index) return "before";
+    if (row_index > active_index) return "after";
+    return "active";
+  }
 
   return (
-    <header className="topbar">
-      <h1>{getText(active_tab.title_key)}</h1>
-      <nav className="tabs">
-        {tabs.map((tab) => {
-          const is_active = tab.name === active_tab_name;
-          return (
-            <button
-              key={tab.name}
-              ref={is_active ? active_pill_ref : null}
-              className={is_active ? "active" : ""}
-              onClick={() => onTabTap(tab.name)}
-            >
-              {getText(tab.title_key)}
-            </button>
-          );
-        })}
-      </nav>
+    <header className="top_bar">
+      {rows.map((row, row_index) => (
+        <div className={getRowClass(row_index)} key={tabs[row_index].name}>
+          {row.button_before}
+          {/* A new key when the title changes (another month): it fades in too */}
+          <h1 key={row.title}>{row.title}</h1>
+          {row.button_after}
+        </div>
+      ))}
     </header>
   );
 }

@@ -1,7 +1,9 @@
 {
   // launch.json: what the VS Code Run button (F5) does in this project.
   //
-  //   F5 -> starts the app server (Vite) -> server ready -> opens the app in Edge
+  //   F5 -> starts the app server (Vite) -> server ready -> opens the app
+  //         Windows: in Edge (breakpoints work in VS Code)
+  //         Linux:   in the default browser (breakpoints: use F12 there)
   //   Stop (Shift+F5) -> stops the server
   "version": "0.2.0",
   "configurations": [
@@ -23,6 +25,14 @@
         "webRoot": "${workspaceFolder}",
         // Stopping the server also closes the Edge window
         "killOnServerStop": true
+      },
+      // On Linux, VS Code uses this instead of the serverReadyAction above
+      "linux": {
+        "serverReadyAction": {
+          "pattern": "ready in",
+          "uriFormat": "http://localhost:5173/TrevoFinance-React/",
+          "action": "openExternally"
+        }
       }
     }
   ]

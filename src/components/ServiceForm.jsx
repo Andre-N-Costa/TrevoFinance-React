@@ -3,7 +3,7 @@
 // What you type is kept in the state of this form. The saved data only
 // changes when you tap Save: the form then calls onSave(form_service).
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AmountInput from "./AmountInput.jsx";
 import { getSortedSubservices } from "../Calculations.js";
 import { getText } from "../TextProperties.js";
@@ -67,6 +67,13 @@ export default function ServiceForm({ service, onSave, onCancel, onDelete }) {
     service ? service.members.map(buildMemberFields) : [],
   );
   const [error_text, setErrorText] = useState("");
+  const form_ref = useRef(null);
+
+  // When the form opens (only then: []), scroll until its top is visible:
+  // it is below the list, and the "+" button is above it
+  useEffect(() => {
+    form_ref.current.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   // With only one payment, the form looks like a normal service:
   // no box, title, description or remove button.
@@ -117,7 +124,7 @@ export default function ServiceForm({ service, onSave, onCancel, onDelete }) {
   }
 
   return (
-    <form className="card" onSubmit={onSubmit}>
+    <form className="card" ref={form_ref} onSubmit={onSubmit}>
       <h2>{getText(service ? "services.edit_title" : "services.new_title")}</h2>
 
       <label>

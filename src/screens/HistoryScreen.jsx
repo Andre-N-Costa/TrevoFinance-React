@@ -3,6 +3,7 @@
 // Tapping a month shows what was paid in it.
 
 import { useState } from "react";
+import TotalsCard from "../components/TotalsCard.jsx";
 import {
   formatMoney,
   getDayAndMonth,
@@ -18,32 +19,44 @@ export default function HistoryScreen({ app_data }) {
   const [opened_month, setOpenedMonth] = useState(null);
 
   const history = getHistory(app_data);
+  // Everything paid since the first month
+  const total_paid = history.reduce(
+    (total, month_total) => total + month_total.total,
+    0,
+  );
   // The biggest month fills the whole bar; the others are a percentage of it.
   const biggest_total = Math.max(
     ...history.map((month_total) => month_total.total),
   );
 
   return (
-    <div className="card list">
-      {history.length === 0 && (
-        <p className="muted">{getText("history.empty")}</p>
-      )}
-      {history.map((month_total) => {
-        const is_open = month_total.month === opened_month;
-        return (
-          <MonthRow
-            key={month_total.month}
-            app_data={app_data}
-            month_total={month_total}
-            bar_percent={
-              biggest_total ? (month_total.total / biggest_total) * 100 : 0
-            }
-            is_open={is_open}
-            onTap={() => setOpenedMonth(is_open ? null : month_total.month)}
-          />
-        );
-      })}
-    </div>
+    <>
+      <TotalsCard
+        totals={[
+          { label: getText("history.total_label"), value: formatMoney(total_paid) },
+        ]}
+      />
+      <div className="card list">
+        {history.length === 0 && (
+          <p className="muted">{getText("history.empty")}</p>
+        )}
+        {history.map((month_total) => {
+          const is_open = month_total.month === opened_month;
+          return (
+            <MonthRow
+              key={month_total.month}
+              app_data={app_data}
+              month_total={month_total}
+              bar_percent={
+                biggest_total ? (month_total.total / biggest_total) * 100 : 0
+              }
+              is_open={is_open}
+              onTap={() => setOpenedMonth(is_open ? null : month_total.month)}
+            />
+          );
+        })}
+      </div>
+    </>
   );
 }
 
