@@ -125,6 +125,9 @@ The original app is on the same website, so everything saved in the browser has
 its own name here: `trevofinance-react-data`, `trevofinance-react-settings` and
 caches starting with `TrevoFinance-React-`.
 
+Installed on the iPhone, `#root` is `100lvh` tall instead of `100dvh` (Styles.css):
+iOS leaves the clock area out of `100dvh`, and there was an empty strip below the tab bar.
+
 ## Files
 
 | File | Role |

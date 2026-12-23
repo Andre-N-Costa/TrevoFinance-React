@@ -59,6 +59,7 @@
 
 body {
   margin: 0;
+  overflow: hidden; /* the page never scrolls, only the screens do */
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
@@ -76,6 +77,13 @@ body {
      The part behind the notch has the same colour as the top of the screens. */
   padding-top: env(safe-area-inset-top);
   background: var(--accent);
+}
+
+/* Installed on the iPhone there are no browser bars, but iOS counts 100dvh
+   without the clock area, which left an empty strip below the tab bar.
+   100lvh = the largest height = the whole screen. */
+@media (display-mode: standalone) {
+  #root { height: 100lvh; }
 }
 
 /* ---------- Top bar ---------- */
