@@ -1,2 +1,81 @@
 # TrevoFinance-React
-Trevo finance built in react framwork
+
+TrevoFinance built with React, as a learning experiment.
+The original app (plain HTML/CSS/JS) lives in the TrevoFinance repository.
+
+## Run it on your PC
+
+You need [Node.js](https://nodejs.org) (the LTS version) installed once.
+
+First time only, in the terminal (downloads React and Vite into node_modules/):
+
+```
+npm.cmd install
+```
+
+Then, in VS Code, press **F5** (or Run > Start Debugging). The app opens in Edge.
+
+Without VS Code: `npm.cmd run dev`, then open
+http://localhost:5173/TrevoFinance-React/
+
+(`npm.cmd` is npm on Windows; plain `npm` can be blocked by PowerShell.)
+
+Every time you save a file, the browser updates by itself.
+
+## Publish it (GitHub Pages)
+
+Only once: on GitHub, in the repository, **Settings > Pages > Source = GitHub Actions**.
+
+Then, for every new version:
+
+1. Raise the number in `src/Version.js`.
+2. Commit and push to `main`. GitHub builds and publishes the app by itself
+   (see the **Actions** tab).
+3. Open https://andre-n-costa.github.io/TrevoFinance-React/
+
+On the iPhone: open that address in Safari > Share > Add to Home Screen.
+After a new version, close the app and open it again.
+
+## Folder structure
+
+```
+index.html                 the page; React draws inside <div id="root">
+vite.config.js             Vite settings (address on GitHub Pages, service worker)
+.github/workflows/
+  deploy.yml               publishes the app on every push to main
+public/                    manifest.json and icons, to install on the iPhone
+src/
+  Main.jsx                 starts React
+  App.jsx                  the whole app: keeps the active tab
+  Styles.css               the look of the app
+  TextProperties.js        getText(key): texts from the .properties files
+  Storage.js               reads and writes the data in the browser
+  DataChanges.js           add, update, delete: returns the new data
+  Calculations.js          totals, sorting and money format
+  Settings.js              theme, colour and language
+  Backup.js                export and import a backup file
+  ServiceWorker.js         opens the app without internet
+  Version.js               the app version
+  hooks/
+    UseAppData.js          keeps the data in React state and saves it
+    UseSettings.js         the same for the settings
+    UseToday.js            today's date
+  components/
+    TopBar.jsx             title and tab pills
+    SwipeScreens.jsx       screens side by side, swipe to change
+    ServiceForm.jsx        form to add, edit or delete a service
+    AmountInput.jsx        money field: type only digits
+    ServiceCard.jsx        card of a service in "This month"
+    PaymentForm.jsx        form to mark a payment as paid
+    DirectDebitIcon.jsx    the direct debit icon
+    TextWithAmount.jsx     a text with a bold amount inside
+  screens/
+    MonthScreen.jsx        "This month": totals and cards to pay
+    NextMonthScreen.jsx    "Next month": what you expect to pay
+    HistoryScreen.jsx      "History": total of each month
+    ServicesScreen.jsx     list of services
+    SettingsScreen.jsx     "Settings": appearance, language, backup
+  texts/
+    Text_pt.properties     every text in Portuguese
+    Text_en.properties     every text in English (same keys)
+```

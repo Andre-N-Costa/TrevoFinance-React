@@ -1,0 +1,526 @@
+/* Styles.css: the look of the app (same style as the original TrevoFinance). */
+
+/* Colours in one place */
+:root {
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --text: #111111;
+  --muted: #8e8e93;
+  --accent: #0a84ff;
+  --line: #d1d1d6;
+  /* Fixed colours, the same in light and dark mode */
+  --red: #ff3b30;
+  --orange: #ff9f0a;
+  --green: #34c759;
+  --purple: #5e5ce6;
+  --text-on-color: #ffffff; /* text on top of a coloured button */
+  /* Status colours of the "This month" cards: soft background + text */
+  --late-soft: #ffe5e3;
+  --late-text: #d70015;
+  --due-soft: #fff1dc;
+  --due-text: #b25f00;
+  --paid-soft: #e3f7e8;
+  --paid-text: #1f8a3b;
+}
+
+/* Dark colours: used when the theme is "Dark", or when it is "Automatic"
+   and the iPhone is in dark mode. Settings.js sets data-theme on <html>. */
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --card: #1c1c1e;
+  --text: #f2f2f7;
+  --line: #38383a;
+  --late-soft: #3a1a1a;
+  --late-text: #ff6961;
+  --due-soft: #3a2a10;
+  --due-text: #ffb340;
+  --paid-soft: #16301d;
+  --paid-text: #30d158;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000;
+    --card: #1c1c1e;
+    --text: #f2f2f7;
+    --line: #38383a;
+    --late-soft: #3a1a1a;
+    --late-text: #ff6961;
+    --due-soft: #3a2a10;
+    --due-text: #ffb340;
+    --paid-soft: #16301d;
+    --paid-text: #30d158;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+/* React draws inside #root: it fills the screen, top bar above, screens below.
+   The page itself does not scroll: each screen scrolls on its own.
+   100dvh = the real visible height of the iPhone screen. */
+#root {
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  /* env(safe-area-inset-*) = space taken by the notch and the home bar */
+  padding-top: env(safe-area-inset-top);
+}
+
+.topbar { padding: 12px 0 4px; }
+.topbar h1 { margin: 0; padding: 0 16px; font-size: 32px; }
+
+/* ---------- Tab pills (top) ---------- */
+/* One line of pills that scrolls sideways if it doesn't fit */
+.tabs {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 6px;
+  overflow-x: auto;
+  scrollbar-width: none; /* hide the scrollbar */
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tabs button {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.tabs button.active {
+  background: var(--accent);
+  color: var(--text-on-color);
+  font-weight: 600;
+}
+
+/* ---------- Screens (swipe between them) ---------- */
+/* Side by side; scroll-snap stops each swipe on one whole screen */
+.screens {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.screens::-webkit-scrollbar { display: none; }
+
+.screen {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always; /* one swipe = one screen, never skip one */
+  overflow-y: auto;          /* each screen scrolls up/down on its own */
+  padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+/* A white rounded box, used by every screen */
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.muted { color: var(--muted); }
+
+/* ---------- Lists (one row per service) ---------- */
+.list { padding: 0 16px; display: flow-root; }
+.list p { margin: 16px 0; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  font-size: 17px;
+  text-align: left;
+}
+.row:last-child { border-bottom: none; }
+.amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 2-line rows, so every piece is always in the same place:
+     name (cut with "...") ...... amount
+     days ....................... badges       */
+.row_main {
+  flex: 1;
+  min-width: 0; /* lets a long name shrink instead of pushing the amount */
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.row_line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.row_title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row_subtitle { font-size: 13px; color: var(--muted); min-height: 18px; }
+
+/* Small coloured labels on the right of a row */
+.badges { display: flex; gap: 4px; }
+.badge {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--orange);
+  color: var(--text-on-color);
+  font-size: 12px;
+}
+.badge.direct_debit { background: var(--purple); }
+.badge.shared { background: var(--green); }
+
+/* ---------- Buttons ---------- */
+button.primary, button.secondary, button.danger {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+button.primary   { background: var(--accent); color: var(--text-on-color); }
+button.secondary { background: none; color: var(--accent); }
+button.danger    { background: none; color: var(--red); }
+
+/* ---------- Forms ---------- */
+form h2 { margin: 0 0 12px; font-size: 20px; }
+
+label {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 17px; /* 16px or more stops iPhone from zooming in */
+}
+
+/* ATM-style amount field: big numbers aligned to the right */
+.amount-input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+}
+
+/* Checkbox line: text on the left, switch on the right */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text);
+  font-size: 17px;
+  padding: 4px 0;
+}
+.switch-row input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Fields of one payment or one person, inside a box with a title */
+.form_box {
+  margin: 0 0 12px;
+  padding: 12px 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+/* The only payment of a service: no box */
+.form_plain { margin: 0; padding: 0; border: none; }
+
+.form_box_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.remove_button {
+  border: none;
+  background: none;
+  color: var(--red);
+  font-size: 15px;
+  padding: 4px 0;
+}
+.form_error { margin: 8px 0; color: var(--red); font-size: 14px; }
+
+/* ---------- "This month" screen ---------- */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 19px;
+}
+.month-nav button {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 32px;
+  line-height: 1;
+  padding: 0 12px;
+}
+
+/* The three totals side by side: paid / to pay / to receive */
+.month_totals { display: flex; margin-top: 10px; }
+.month_total {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.month_total strong { font-size: 19px; }
+.month_total span { font-size: 12px; }
+.month_total .late { color: var(--late-text); }
+
+/* Cards of the services: two per line, wide ones take the whole line */
+.month_cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* "dense": a small card moves up into the empty half next to the
+     previous small card, so two small cards always sit side by side */
+  grid-auto-flow: dense;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.month_cards > p { grid-column: 1 / -1; margin: 0; }
+
+.month_card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  border: none;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 16px;
+  text-align: left;
+}
+.month_card.wide { grid-column: 1 / -1; }
+
+/* Paid cards: no fill, only a thin line, grey amount */
+.month_card.paid { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.month_card.paid .card_amount { color: var(--muted); }
+
+/* Title part of a wide card (a button when it has one payment) */
+.card_title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.card_top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 24px; /* same height with or without the direct debit icon */
+  margin-bottom: 4px;
+}
+.card_line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.card_name {
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card_amount { font-size: 20px; font-weight: 700; }
+
+/* Coloured status label at the top of a card */
+.chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip.late { background: var(--late-soft); color: var(--late-text); }
+.chip.due  { background: var(--due-soft);  color: var(--due-text); }
+.chip.paid { background: var(--paid-soft); color: var(--paid-text); }
+
+/* Direct debit: the icon from DirectDebitIcon.jsx, top right of the card */
+.direct_debit_icon {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+}
+.direct_debit_icon svg { display: block; width: 100%; height: 100%; }
+
+/* Payments of a service with subservices: boxes side by side */
+.card_parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.card_part {
+  flex: 1 1 140px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  padding: 8px;
+  border: none;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+}
+.card_part .part_name { font-weight: 600; }
+.card_part .amount { margin-left: auto; }
+.card_part.late .part_status { color: var(--late-text); }
+.card_part.due .part_status { color: var(--muted); }
+.card_part.paid { background: var(--paid-soft); color: var(--paid-text); }
+
+/* People of a shared service: tap to mark that they paid you back */
+.card_members { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.card_member {
+  padding: 6px 12px;
+  border: 1.5px dashed var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+}
+.card_member.received { border: 1.5px solid var(--accent); background: var(--accent); color: var(--text-on-color); }
+.card_real_cost { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.card_real_cost strong { color: var(--text); }
+
+/* ---------- "Next month" screen ---------- */
+.summary { margin: 12px 0 8px; color: var(--muted); }
+.summary strong { color: var(--text); }
+.shared_summary { margin-top: 10px; font-size: 14px; }
+.note { font-size: 13px; margin: 8px 4px 0; }
+
+/* Title line of a service with subservices: no line below it, its payments follow */
+.row.group_row { border-bottom: none; padding-bottom: 4px; font-weight: 600; }
+.row.group_row .row_subtitle { font-weight: 400; }
+
+/* One payment inside the service: indented and a little smaller */
+.row.sub_row { padding: 10px 0 10px 20px; font-size: 15px; }
+
+/* Real cost line of a shared service */
+.row.real_cost_row { font-weight: 600; }
+.row.real_cost_row .row_subtitle { font-weight: 400; }
+
+/* ---------- "History" screen ---------- */
+.history-row { flex-wrap: wrap; }
+.history_month { flex: 1; }
+.bar-track {
+  flex: 0 0 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.bar-track span { display: block; height: 100%; background: var(--accent); }
+
+.month-detail {
+  padding: 4px 0 12px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.month-detail:last-child { border-bottom: none; }
+.detail-row {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 15px;
+}
+.detail-row span { white-space: nowrap; }
+.detail-row span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.detail-row .late { color: var(--late-text); }
+
+/* ---------- "Settings" screen ---------- */
+.settings h2, .backup h2, .delete_data h2 { margin: 0 0 8px; font-size: 20px; }
+.settings p { font-size: 14px; margin: 12px 0 8px; }
+.backup { margin-top: 24px; }
+.backup p, .delete_data p { font-size: 14px; margin: 0 0 4px; }
+
+/* Row of options where only one can be chosen (theme, language) */
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+.segmented button {
+  flex: 1;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font-size: 15px;
+}
+.segmented button.active { background: var(--accent); color: var(--text-on-color); font-weight: 600; }
+
+/* Round colour choices */
+.color_choices { display: flex; flex-wrap: wrap; gap: 12px; }
+.color_choice {
+  width: 40px;
+  height: 40px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  color: var(--text-on-color);
+  font-size: 18px;
+  font-weight: 700;
+}
+.color_choice.active { border-color: var(--text); }
+
+/* Version at the bottom of the screen: small, grey and centred */
+.app_version {
+  margin: 24px 0 8px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.app_version p { margin: 2px 0; }
+
+/* Elements with the "hidden" attribute stay hidden (e.g. the file picker) */
+[hidden] { display: none !important; }

@@ -1,0 +1,4 @@
+# Installed packages (npm install recreates them)
+node_modules/
+# Built app (npm run build recreates it)
+dist/
