@@ -11,13 +11,14 @@
 //   settings    theme, colour and language       (useSettings)
 //   today_text  today's date                     (useToday)
 // and what the buttons of the top bar change: the month and the open service.
+//
+// To add, remove or reorder a tab, change only the "tabs" array below.
 
 import { useEffect, useRef, useState } from "react";
 import SwipeScreens from "./components/SwipeScreens.jsx";
 import TabBar from "./components/TabBar.jsx";
 import TopBar from "./components/TopBar.jsx";
 import MonthScreen from "./screens/MonthScreen.jsx";
-import NextMonthScreen from "./screens/NextMonthScreen.jsx";
 import HistoryScreen from "./screens/HistoryScreen.jsx";
 import ServicesScreen from "./screens/ServicesScreen.jsx";
 import SettingsScreen from "./screens/SettingsScreen.jsx";
@@ -27,20 +28,9 @@ import useToday from "./hooks/UseToday.js";
 import { addMonths, getMonthName, getMonthOfDate } from "./Calculations.js";
 import { getText } from "./TextProperties.js";
 
-// The 5 tabs, from left to right.
-// title_key = the key of the tab's name in src/texts/Text_pt.properties
-// icon_name = one of the drawings in src/components/Icon.jsx
-const tabs = [
-  { name: "month", title_key: "tab.month", icon_name: "calendar_edit" },
-  { name: "next", title_key: "tab.next", icon_name: "calendar_search" },
-  { name: "history", title_key: "tab.history", icon_name: "clock" },
-  { name: "services", title_key: "tab.services", icon_name: "squares" },
-  { name: "settings", title_key: "tab.settings", icon_name: "setting" },
-];
-
 export default function App() {
   // State: when it changes, React draws the app again by itself.
-  const [active_tab_name, setActiveTabName] = useState("month");
+  const [active_tab_index, setActiveTabIndex] = useState(0); // 0 = first tab
   // All saved data. setAppData changes it, and it is saved by itself.
   const [app_data, setAppData] = useAppData();
   const [settings, changeSetting] = useSettings();
@@ -74,9 +64,21 @@ export default function App() {
     });
   }
 
-  // The top bar: one title per tab, in the same order as the tabs above
-  const top_bar_rows = [
+  // All the tabs, from left to right. This is the only place to change them:
+  // the top bar, the screens and the tab bar are all drawn from this array.
+  // To add a tab: add an entry here. To remove one: delete its entry.
+  //
+  //   title_key      key of the tab's name in src/texts/Text_pt.properties (and _en)
+  //   icon_name      one of the drawings in src/components/Icon.jsx
+  //   screen         what the tab shows
+  // Optional, for the top bar:
+  //   title          a title different from the tab's name
+  //   button_before  button on the left of the title
+  //   button_after   button on the right of the title
+  const tabs = [
     {
+      title_key: "tab.month",
+      icon_name: "calendar_edit",
       title: getMonthName(shown_month),
       button_before: (
         <button
@@ -96,11 +98,24 @@ export default function App() {
           ›
         </button>
       ),
+      // A different key for each month closes the form when the month changes
+      screen: (
+        <MonthScreen
+          key={shown_month}
+          app_data={app_data}
+          setAppData={setAppData}
+          shown_month={shown_month}
+        />
+      ),
     },
-    { title: getMonthName(addMonths(current_month, 1)) },
-    { title: getText("tab.history") },
     {
-      title: getText("tab.services"),
+      title_key: "tab.history",
+      icon_name: "clock",
+      screen: <HistoryScreen app_data={app_data} />,
+    },
+    {
+      title_key: "tab.services",
+      icon_name: "squares",
       // Hidden while the form is open, so a tap cannot erase what you typed
       button_after: !is_service_open && (
         <button
@@ -111,32 +126,7 @@ export default function App() {
           +
         </button>
       ),
-    },
-    { title: getText("tab.settings") },
-  ];
-
-  return (
-    <>
-      <TopBar
-        tabs={tabs}
-        active_tab_name={active_tab_name}
-        rows={top_bar_rows}
-      />
-      <SwipeScreens
-        tabs={tabs}
-        screens_ref={screens_ref}
-        onTabInView={setActiveTabName}
-      >
-        {/* One screen per tab, in the same order as the tabs above */}
-        {/* A different key for each month closes the form when the month changes */}
-        <MonthScreen
-          key={shown_month}
-          app_data={app_data}
-          setAppData={setAppData}
-          shown_month={shown_month}
-        />
-        <NextMonthScreen app_data={app_data} />
-        <HistoryScreen app_data={app_data} />
+      screen: (
         <ServicesScreen
           app_data={app_data}
           setAppData={setAppData}
@@ -144,16 +134,33 @@ export default function App() {
           setEditingId={setEditingId}
           is_form_open={is_service_open}
         />
+      ),
+    },
+    {
+      title_key: "tab.settings",
+      icon_name: "setting",
+      screen: (
         <SettingsScreen
           app_data={app_data}
           setAppData={setAppData}
           settings={settings}
           changeSetting={changeSetting}
         />
-      </SwipeScreens>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <TopBar tabs={tabs} active_tab_index={active_tab_index} />
+      <SwipeScreens
+        tabs={tabs}
+        screens_ref={screens_ref}
+        onTabInView={setActiveTabIndex}
+      />
       <TabBar
         tabs={tabs}
-        active_tab_name={active_tab_name}
+        active_tab_index={active_tab_index}
         onTabTap={slideToTab}
       />
     </>

@@ -1,6 +1,6 @@
 # TrevoFinance-React: how the code connects
 
-Version: complete app (all 5 screens, offline, publishing). Update this file with every code change.
+Version: complete app (all 4 screens, offline, publishing). Update this file with every code change.
 
 ## What runs when the app opens
 
@@ -10,15 +10,15 @@ index.html
        ├─ Main.jsx: applySettings(loadSettings())  theme, colour, language
        ├─ Main.jsx: register ServiceWorker.js  (published version only)
        └─ Main.jsx: createRoot(#root).render(<App />)
-            └─ App.jsx  (state: active_tab_name = "month")
+            └─ App.jsx  (state: active_tab_index = 0, the first tab)
                  ├─ useAppData() -> loadData() from localStorage
                  ├─ useSettings() -> theme, colour, language
                  ├─ useToday()    -> "2026-12-22", new when you come back another day
-                 ├─ <TopBar>        5 titles in the same place, only the active one is visible
-                 ├─ <SwipeScreens>  5 <section> side by side
-                 │    └─ <MonthScreen> <NextMonthScreen> <HistoryScreen> <ServicesScreen> <SettingsScreen>
+                 ├─ <TopBar>        4 titles in the same place, only the active one is visible
+                 ├─ <SwipeScreens>  4 <section> side by side
+                 │    └─ <MonthScreen> <HistoryScreen> <ServicesScreen> <SettingsScreen>
                  │         each one starts with a <TotalsCard>, except Settings
-                 └─ <TabBar>        5 buttons at the bottom, each with an <Icon>
+                 └─ <TabBar>        4 buttons at the bottom, each with an <Icon>
 ```
 
 ## React in one line
@@ -28,16 +28,27 @@ A component is a function that returns what to draw. When its **state**
 Data goes down to children as **props**; children tell the parent about a
 change by calling a function the parent gave them (`onTabTap`, `onTabInView`).
 
+## Tabs
+
+Everything about a tab is in one item of the `tabs` array, in `src/App.jsx`:
+its name, icon, screen and, if it needs them, its own title and buttons for the top bar.
+`TopBar`, `SwipeScreens` and `TabBar` all draw from that array, so they always match.
+
+- Remove a tab: delete its item (and its screen's import, no longer used).
+- Reorder: move its item. The app opens on the first one.
+- Add a tab: create the screen, import it in `App.jsx`, add an item. Its name goes in both
+  `.properties` files, and its icon in `Icon.jsx` if it is a new one.
+
 ## Flows
 
 ```
 tap "Services" in the bar at the bottom
-  TabBar: onClick -> onTabTap(3)
-  App: slideToTab(3) -> screens_element.scrollTo(...) -> the screens move (below)
+  TabBar: onClick -> onTabTap(2)
+  App: slideToTab(2) -> screens_element.scrollTo(...) -> the screens move (below)
 
 the screens move (swipe, or after a tap)
   SwipeScreens: onScroll -> onTabInView(the tab that fills most of the space)
-  App: setActiveTabName(...) -> React redraws App (only if the tab changed)
+  App: setActiveTabIndex(...) -> React redraws App (only if the tab changed)
     TabBar: the button of that tab gets the class "active" (main colour)
     TopBar: its title gets the class "active" -> Styles.css fades it in, and the old one out
 
@@ -84,9 +95,6 @@ tap a person
 
 tap ‹ or ›
   App: setShownMonth(addMonths(shown_month, -1 or 1)) -> drawn for that month
-
-"Next month" is drawn
-  NextMonthScreen: getNextMonthEstimate(app_data) -> rows + totals  (only shows data)
 
 tap a month in "History"
   HistoryScreen: setOpenedMonth(month) -> <MonthDetail> appears below it
@@ -138,7 +146,7 @@ iOS leaves the clock area out of `100dvh`, and there was an empty strip below th
 | `public/` | `manifest.json` and icons (install on the iPhone); copied to `dist/` as they are |
 | `.vscode/launch.json` | VS Code Run button (F5): starts the app server (Vite), then opens the app (Windows: Edge; Linux: default browser) |
 | `src/Main.jsx` | Applies the settings, starts React, registers the service worker |
-| `src/App.jsx` | List of tabs; keeps `active_tab_name`, `app_data`, `settings`, `today_text`, and what the top bar buttons change: `shown_month`, `editing_id` |
+| `src/App.jsx` | The `tabs` array (see "Tabs"); keeps `active_tab_index`, `app_data`, `settings`, `today_text`, and what the top bar buttons change: `shown_month`, `editing_id` |
 | `src/components/SwipeScreens.jsx` | Sideways scroll with snap; calls `onTabInView` |
 | `src/components/TabBar.jsx` | Bar at the bottom, one button per tab; calls `onTabTap` |
 | `src/components/Icon.jsx` | Every icon: `<Icon name="clock" />`. They come from [SVG Repo](https://www.svgrepo.com/) (made by Iconsax, MIT License) |
@@ -151,11 +159,10 @@ iOS leaves the clock area out of `100dvh`, and there was an empty strip below th
 | `src/components/DirectDebitIcon.jsx` | The direct debit icon: arrows in a purple circle |
 | `src/screens/MonthScreen.jsx` | "This month": totals and cards; keeps `open_payment` |
 | `src/screens/ServicesScreen.jsx` | List of services and the form (`editing_id`, which one is open, is in App) |
-| `src/screens/NextMonthScreen.jsx` | "Next month": expected amounts; no state |
 | `src/screens/HistoryScreen.jsx` | "History": total per month; keeps `opened_month` |
 | `src/screens/SettingsScreen.jsx` | "Settings": theme, colour, language, backup, delete data, version |
 | `src/DataChanges.js` | `addService` / `updateService` / `deleteService`, `markPaid` / `unmarkPaid`, `markReceived` / `unmarkReceived`: return a new `app_data`, never change the old one |
-| `src/Calculations.js` | Math on the data (`getMonthStatus`, `getNextMonthEstimate`, `getHistory`...), months and money format; never saves or draws |
+| `src/Calculations.js` | Math on the data (`getMonthStatus`, `getHistory`...), months and money format; never saves or draws |
 | `src/Storage.js` | `loadData` / `saveData` / `convertOldData`; key `"trevofinance-react-data"` (separate from the real app) |
 | `src/hooks/UseAppData.js` | Hook: `app_data` state, saved on every change |
 | `src/hooks/UseSettings.js` | Hook: `settings` state; `changeSetting` applies and saves |

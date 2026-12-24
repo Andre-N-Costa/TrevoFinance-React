@@ -46,7 +46,7 @@ vite.config.js             Vite settings (address on GitHub Pages, service worke
 public/                    manifest.json and icons, to install on the iPhone
 src/
   Main.jsx                 starts React
-  App.jsx                  the whole app: keeps the active tab
+  App.jsx                  the whole app: the "tabs" array (add or remove a tab there)
   Styles.css               the look of the app
   TextProperties.js        getText(key): texts from the .properties files
   Storage.js               reads and writes the data in the browser
@@ -73,7 +73,6 @@ src/
     DirectDebitIcon.jsx    the direct debit icon
   screens/
     MonthScreen.jsx        "This month": totals and cards to pay
-    NextMonthScreen.jsx    "Next month": what you expect to pay
     HistoryScreen.jsx      "History": total of each month
     ServicesScreen.jsx     list of services
     SettingsScreen.jsx     "Settings": appearance, language, backup

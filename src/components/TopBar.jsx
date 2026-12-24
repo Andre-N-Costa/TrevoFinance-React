@@ -1,6 +1,7 @@
 // TopBar.jsx: the coloured bar at the top of the app, always in place.
-// It has one row per tab, all in the same spot: a title, and a button on
-// each side (optional). Only the row of the active tab is visible:
+// It has one row per tab, all in the same spot: a title (the tab's name, or
+// its own "title"), and a button on each side (optional).
+// Only the row of the active tab is visible:
 //
 //   ‹     December 2026     ›
 //
@@ -10,26 +11,28 @@
 //   "active" = visible
 //   "after"  = its tab is to the right: hidden, a bit to the right
 
-// rows: one { title, button_before, button_after } per tab, in the same order.
-export default function TopBar({ tabs, active_tab_name, rows }) {
-  const active_index = tabs.findIndex((tab) => tab.name === active_tab_name);
+import { getText } from "../TextProperties.js";
 
-  function getRowClass(row_index) {
-    if (row_index < active_index) return "before";
-    if (row_index > active_index) return "after";
+export default function TopBar({ tabs, active_tab_index }) {
+  function getRowClass(tab_index) {
+    if (tab_index < active_tab_index) return "before";
+    if (tab_index > active_tab_index) return "after";
     return "active";
   }
 
   return (
     <header className="top_bar">
-      {rows.map((row, row_index) => (
-        <div className={getRowClass(row_index)} key={tabs[row_index].name}>
-          {row.button_before}
-          {/* A new key when the title changes (another month): it fades in too */}
-          <h1 key={row.title}>{row.title}</h1>
-          {row.button_after}
-        </div>
-      ))}
+      {tabs.map((tab, tab_index) => {
+        const title = tab.title ?? getText(tab.title_key);
+        return (
+          <div className={getRowClass(tab_index)} key={tab.title_key}>
+            {tab.button_before}
+            {/* A new key when the title changes (another month): it fades in too */}
+            <h1 key={title}>{title}</h1>
+            {tab.button_after}
+          </div>
+        );
+      })}
     </header>
   );
 }

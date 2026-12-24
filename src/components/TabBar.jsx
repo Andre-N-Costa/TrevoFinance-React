@@ -4,13 +4,13 @@
 import Icon from "./Icon.jsx";
 import { getText } from "../TextProperties.js";
 
-export default function TabBar({ tabs, active_tab_name, onTabTap }) {
+export default function TabBar({ tabs, active_tab_index, onTabTap }) {
   return (
     <nav className="tab_bar">
       {tabs.map((tab, tab_index) => (
         <button
-          key={tab.name}
-          className={tab.name === active_tab_name ? "active" : ""}
+          key={tab.title_key}
+          className={tab_index === active_tab_index ? "active" : ""}
           onClick={() => onTabTap(tab_index)}
         >
           <Icon name={tab.icon_name} />

@@ -209,52 +209,6 @@ function sumAmounts(list) {
   return list.reduce((total, item) => total + item.amount, 0);
 }
 
-// ---------- "Next month" screen ----------
-
-// Expected amounts for next month.
-// is_changed = true when the last payment was different from the one before
-// (so the screen can show "price changed").
-// shares = what the people of a shared service will give you back.
-// Returns {
-//   rows: [{ service, parts: [{ subservice, amount, is_changed }], amount, shares }],
-//   total, shares
-// }
-export function getNextMonthEstimate(app_data) {
-  const rows = sortByDueDay(app_data.services).map((service) => {
-    const parts = getSortedSubservices(service).map((subservice) => {
-      // The last two payments (there may be only one, or none)
-      const [last_payment, previous_payment] = getSubservicePayments(
-        app_data,
-        service,
-        subservice,
-      ).reverse();
-      return {
-        subservice,
-        amount: getExpectedAmount(app_data, service, subservice),
-        is_changed: Boolean(
-          last_payment &&
-          previous_payment &&
-          last_payment.amount !== previous_payment.amount,
-        ),
-      };
-    });
-    return {
-      service,
-      parts,
-      amount: sumAmounts(parts),
-      shares: service.members.reduce(
-        (total, member) => total + member.share,
-        0,
-      ),
-    };
-  });
-  return {
-    rows,
-    total: sumAmounts(rows),
-    shares: rows.reduce((total, row) => total + row.shares, 0),
-  };
-}
-
 // ---------- "History" screen ----------
 
 // Total of every month that has payments, newest first.
