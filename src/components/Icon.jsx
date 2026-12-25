@@ -1,4 +1,4 @@
-// Icon.jsx: every icon of the app. Use it like this: <Icon name="clock" />
+// Icon.jsx: every icon of the app. Use it like this: <Icon name="folder" />
 //
 // The icons come from Iconsax, through SVG Repo, free to use (MIT License):
 //   https://github.com/lusaxweb/iconsax
@@ -14,38 +14,6 @@
 // To add one: copy only its <path> lines, and keep only the d="..." of each.
 
 const drawings = {
-  // Calendar with a pencil (svgrepo 497818)
-  calendar_edit: (
-    <>
-      {/* left ring */}
-      <path d="M8 2V5" />
-      {/* right ring */}
-      <path d="M16 2V5" />
-      {/* line under the top of the page */}
-      <path className="soft" d="M3.5 9.08984H20.5" />
-      {/* pencil */}
-      <path d="M19.21 15.7698L15.6701 19.3098C15.5301 19.4498 15.4 19.7098 15.37 19.8998L15.18 21.2498C15.11 21.7398 15.45 22.0798 15.94 22.0098L17.29 21.8198C17.48 21.7898 17.75 21.6598 17.88 21.5198L21.4201 17.9798C22.0301 17.3698 22.3201 16.6598 21.4201 15.7598C20.5301 14.8698 19.82 15.1598 19.21 15.7698Z" />
-      {/* line that separates the tip of the pencil */}
-      <path d="M18.7002 16.2798C19.0002 17.3598 19.8402 18.1998 20.9202 18.4998" />
-      {/* page, open at the corner where the pencil is */}
-      <path d="M12 22H8C4.5 22 3 20 3 17V8.5C3 5.5 4.5 3.5 8 3.5H16C19.5 3.5 21 5.5 21 8.5V12" />
-      {/* dot (a day) */}
-      <path className="soft dot" d="M11.9955 13.7002H12.0045" />
-      {/* dot (a day) */}
-      <path className="soft dot" d="M8.29431 13.7002H8.30329" />
-      {/* dot (a day) */}
-      <path className="soft dot" d="M8.29492 16.7002H8.3039" />
-    </>
-  ),
-  // Clock (svgrepo 497866)
-  clock: (
-    <>
-      {/* circle */}
-      <path d="M22 12C22 17.52 17.52 22 12 22C6.48 22 2 17.52 2 12C2 6.48 6.48 2 12 2C17.52 2 22 6.48 22 12Z" />
-      {/* hands */}
-      <path className="soft" d="M15.7099 15.1798L12.6099 13.3298C12.0699 13.0098 11.6299 12.2398 11.6299 11.6098V7.50977" />
-    </>
-  ),
   // Three squares, one after the other (svgrepo 498572)
   squares: (
     <>

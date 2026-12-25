@@ -22,6 +22,8 @@ import MonthScreen from "./screens/MonthScreen.jsx";
 import HistoryScreen from "./screens/HistoryScreen.jsx";
 import ServicesScreen from "./screens/ServicesScreen.jsx";
 import SettingsScreen from "./screens/SettingsScreen.jsx";
+import tab_this_month_image from "./art/TabThisMonthSmall.png";
+import tab_history_image from "./art/TabHistorySmall.png";
 import useAppData from "./hooks/UseAppData.js";
 import useSettings from "./hooks/UseSettings.js";
 import useToday from "./hooks/UseToday.js";
@@ -70,6 +72,7 @@ export default function App() {
   //
   //   title_key      key of the tab's name in src/texts/Text_pt.properties (and _en)
   //   icon_name      one of the drawings in src/components/Icon.jsx
+  //   icon_image     (instead of icon_name) a coloured drawing from src/art/
   //   screen         what the tab shows
   // Optional, for the top bar:
   //   title          a title different from the tab's name
@@ -78,7 +81,7 @@ export default function App() {
   const tabs = [
     {
       title_key: "tab.month",
-      icon_name: "calendar_edit",
+      icon_image: tab_this_month_image,
       title: getMonthName(shown_month),
       button_before: (
         <button
@@ -110,7 +113,7 @@ export default function App() {
     },
     {
       title_key: "tab.history",
-      icon_name: "clock",
+      icon_image: tab_history_image,
       screen: <HistoryScreen app_data={app_data} />,
     },
     {

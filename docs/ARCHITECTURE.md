@@ -18,7 +18,7 @@ index.html
                  ├─ <SwipeScreens>  4 <section> side by side
                  │    └─ <MonthScreen> <HistoryScreen> <ServicesScreen> <SettingsScreen>
                  │         each one starts with a <TotalsCard>, except Settings
-                 └─ <TabBar>        4 buttons at the bottom, each with an <Icon>
+                 └─ <TabBar>        4 buttons at the bottom, each with an <Icon> or an image
 ```
 
 ## React in one line
@@ -38,6 +38,12 @@ its name, icon, screen and, if it needs them, its own title and buttons for the 
 - Reorder: move its item. The app opens on the first one.
 - Add a tab: create the screen, import it in `App.jsx`, add an item. Its name goes in both
   `.properties` files, and its icon in `Icon.jsx` if it is a new one.
+- Icon: `icon_name` is a drawing of `Icon.jsx` (one colour, the main one when active).
+  `icon_image` is used instead for a coloured picture: put the PNG in `src/art/`, import it in
+  `App.jsx`. `TabBar` shows it in colour when the tab is active, grey and faded when it isn't.
+  In dark mode it gets a thin white outline (`--image-outline` in `Styles.css`), so dark lines can be seen.
+- The icon of the active tab grows and the others shrink: `transform: scale` in `Styles.css`,
+  below `.tab_bar .tab_image`. Delete that block for icons that always have the same size.
 
 ## Flows
 
@@ -49,7 +55,7 @@ tap "Services" in the bar at the bottom
 the screens move (swipe, or after a tap)
   SwipeScreens: onScroll -> onTabInView(the tab that fills most of the space)
   App: setActiveTabIndex(...) -> React redraws App (only if the tab changed)
-    TabBar: the button of that tab gets the class "active" (main colour)
+    TabBar: the button of that tab gets the class "active" (main colour, icon grows)
     TopBar: its title gets the class "active" -> Styles.css fades it in, and the old one out
 
 setAppData(new_data)  (any screen that changes data)
@@ -149,7 +155,8 @@ iOS leaves the clock area out of `100dvh`, and there was an empty strip below th
 | `src/App.jsx` | The `tabs` array (see "Tabs"); keeps `active_tab_index`, `app_data`, `settings`, `today_text`, and what the top bar buttons change: `shown_month`, `editing_id` |
 | `src/components/SwipeScreens.jsx` | Sideways scroll with snap; calls `onTabInView` |
 | `src/components/TabBar.jsx` | Bar at the bottom, one button per tab; calls `onTabTap` |
-| `src/components/Icon.jsx` | Every icon: `<Icon name="clock" />`. They come from [SVG Repo](https://www.svgrepo.com/) (made by Iconsax, MIT License) |
+| `src/components/Icon.jsx` | Every icon: `<Icon name="folder" />`. They come from [SVG Repo](https://www.svgrepo.com/) (made by Iconsax, MIT License) |
+| `src/art/` | Coloured drawings made by André. The app uses the `...Small.png` copies (108 x 108, shown at 36 px): `TabThisMonthSmall.png` (from `TabThisMonth-v2.png`) and `TabHistorySmall.png` (from `TabHistory.png`). The others are originals, not in the built app |
 | `src/components/TopBar.jsx` | Coloured bar at the top, always in place: the title of the active tab and up to two buttons |
 | `src/components/TotalsCard.jsx` | White card with the totals of a screen, each one with its name |
 | `src/components/ServiceForm.jsx` | Form to add/edit/delete a service; keeps what you type in its own state |
@@ -173,4 +180,5 @@ iOS leaves the clock area out of `100dvh`, and there was an empty strip below th
 | `src/Version.js` | Version shown in "Settings"; raise it when you publish |
 | `src/TextProperties.js` | `getText(key, ...values)` from the `.properties` files; `setTextLanguage` |
 | `src/texts/Text_pt.properties`, `Text_en.properties` | All UI texts (same keys) |
-| `src/Styles.css` | Colours (light/dark) and layout |
+| `src/texts/fonts/` | Font files. The app uses `Manrope.ttf` (Manrope, free, SIL Open Font License), chosen in `@font-face` at the top of `Styles.css`; the `.zip` files are other fonts to try, not used |
+| `src/Styles.css` | Font, colours (light/dark) and layout |

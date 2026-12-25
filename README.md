@@ -60,6 +60,7 @@ src/
     UseAppData.js          keeps the data in React state and saves it
     UseSettings.js         the same for the settings
     UseToday.js            today's date
+  art/                     coloured drawings for the tab icons
   components/
     SwipeScreens.jsx       screens side by side, swipe to change
     TopBar.jsx             coloured bar at the top: the title of the tab
@@ -79,6 +80,7 @@ src/
   texts/
     Text_pt.properties     every text in Portuguese
     Text_en.properties     every text in English (same keys)
+    fonts/                 the font of the app
 ```
 
 ## Icons
@@ -88,4 +90,10 @@ They were made by [Iconsax](https://github.com/lusaxweb/iconsax) and are free
 to use (MIT License).
 
 They are all in `src/components/Icon.jsx`. To add one, copy its `<path>` lines
-there with a new name, then use it anywhere: `<Icon name="clock" />`.
+there with a new name, then use it anywhere: `<Icon name="folder" />`.
+
+## Font
+
+The font is [Manrope](https://fonts.google.com/specimen/Manrope), by the
+Manrope Project Authors, free to use (SIL Open Font License: see
+`src/texts/fonts/Manrope-License.txt`). It is chosen at the top of `src/Styles.css`.
