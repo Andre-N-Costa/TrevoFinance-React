@@ -4,12 +4,12 @@
 import ServiceForm from "../components/ServiceForm.jsx";
 import TotalsCard from "../components/TotalsCard.jsx";
 import {
-  formatMoney,
+  getAverageMonthAmount,
   getServiceAmount,
-  getSortedSubservices,
   sortByDueDay,
 } from "../Calculations.js";
 import { addService, updateService, deleteService } from "../DataChanges.js";
+import { formatMoney, getDaysText, getMonthsText } from "../TextFormat.js";
 import { getText } from "../TextProperties.js";
 
 // editing_id: which service is open in the form (null, "new" or its id).
@@ -25,9 +25,9 @@ export default function ServicesScreen({
   const editing_service =
     services.find((service) => service.id === editing_id) || null;
 
-  // The usual cost of all the services together
+  // The average cost per month of all the services together
   const month_cost = services.reduce(
-    (total, service) => total + getServiceAmount(service),
+    (total, service) => total + getAverageMonthAmount(service),
     0,
   );
 
@@ -103,7 +103,10 @@ function ServiceRow({ service, onTap }) {
           </span>
         </span>
         <span className="row_line row_subtitle">
-          <span>{getDaysText(service)}</span>
+          <span>
+            {getDaysText(service)}
+            {service.dueMonths.length > 0 && ` · ${getMonthsText(service)}`}
+          </span>
           <span className="badges">
             {service.members.length > 0 && (
               <span className="badge shared">
@@ -120,16 +123,4 @@ function ServiceRow({ service, onTap }) {
       </span>
     </button>
   );
-}
-
-// "day 5" for a normal service, "2 payments (days 5, 20)" with subservices.
-function getDaysText(service) {
-  const subservices = getSortedSubservices(service);
-  if (subservices.length === 1) {
-    return getText("services.due_day", subservices[0].dueDay);
-  }
-  const days_text = subservices
-    .map((subservice) => subservice.dueDay)
-    .join(", ");
-  return getText("services.subservices_summary", subservices.length, days_text);
 }

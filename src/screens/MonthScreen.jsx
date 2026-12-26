@@ -7,13 +7,14 @@ import { useState } from "react";
 import PaymentForm from "../components/PaymentForm.jsx";
 import ServiceCard from "../components/ServiceCard.jsx";
 import TotalsCard from "../components/TotalsCard.jsx";
-import { formatMoney, getMonthStatus } from "../Calculations.js";
+import { getMonthStatus } from "../Calculations.js";
 import {
   markPaid,
   markReceived,
   unmarkPaid,
   unmarkReceived,
 } from "../DataChanges.js";
+import { formatMoney, getFullName } from "../TextFormat.js";
 import { getText } from "../TextProperties.js";
 
 // shown_month: the month on screen ("2026-12"). The arrows of the top bar
@@ -116,7 +117,11 @@ export default function MonthScreen({ app_data, setAppData, shown_month }) {
       <TotalsCard totals={totals} />
 
       {month_status.rows.length === 0 && (
-        <p className="card muted">{getText("month.empty")}</p>
+        <p className="card muted">
+          {getText(
+            app_data.services.length === 0 ? "month.empty" : "month.nothing_due",
+          )}
+        </p>
       )}
       {drawCards(to_pay_rows)}
       {drawCards(paid_rows)}
@@ -125,7 +130,7 @@ export default function MonthScreen({ app_data, setAppData, shown_month }) {
         // A different key makes React start a fresh form for each payment
         <PaymentForm
           key={open_part.subservice.id}
-          payment_name={getPaymentName(open_row.service, open_part.subservice)}
+          payment_name={getFullName(open_row.service.name, open_part.subservice.name)}
           initial_amount={open_part.amount}
           is_paid={Boolean(open_part.payment)}
           onConfirm={onConfirmPayment}
@@ -135,11 +140,4 @@ export default function MonthScreen({ app_data, setAppData, shown_month }) {
       )}
     </>
   );
-}
-
-// "Rent" for a normal service, "Home insurance · 1st instalment" for a subservice.
-function getPaymentName(service, subservice) {
-  return service.subservices.length > 1
-    ? getText("common.subservice_name", service.name, subservice.name)
-    : service.name;
 }

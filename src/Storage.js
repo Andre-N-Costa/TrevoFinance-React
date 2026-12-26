@@ -3,6 +3,7 @@
 //
 // {
 //   services: [{ id, name, isDirectDebit,
+//                dueMonths: [3, 9],  (March and September; [] = every month)
 //                subservices: [{ id, name, amount, dueDay }],
 //                members: [{ id, name, share, sinceMonth: "2026-12" }] }],
 //   payments: [{ serviceId, subserviceId, serviceName, subserviceName,
@@ -48,6 +49,7 @@ export function convertOldData(data) {
 
   data.services.forEach((service) => {
     if (!Array.isArray(service.members)) service.members = [];
+    if (!Array.isArray(service.dueMonths)) service.dueMonths = []; // every month
     if (Array.isArray(service.subservices)) return;
     service.subservices = [
       {

@@ -27,7 +27,8 @@ import tab_history_image from "./art/TabHistorySmall.png";
 import useAppData from "./hooks/UseAppData.js";
 import useSettings from "./hooks/UseSettings.js";
 import useToday from "./hooks/UseToday.js";
-import { addMonths, getMonthName, getMonthOfDate } from "./Calculations.js";
+import { addMonths, getMonthOfDate } from "./Dates.js";
+import { getMonthName } from "./TextFormat.js";
 import { getText } from "./TextProperties.js";
 
 export default function App() {

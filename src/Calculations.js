@@ -1,53 +1,8 @@
 // Calculations.js: only does math on the data. It never saves and never draws.
 // The screens call these functions with app_data and show the result.
+// Dates and months are in Dates.js; text to show on screen is in TextFormat.js.
 
-import { getText } from "./TextProperties.js";
-
-// ---------- Months ----------
-
-// Month of a date as text: new Date(2026, 11, 16) -> "2026-12"
-export function getMonthKey(date = new Date()) {
-  const month_number = String(date.getMonth() + 1).padStart(2, "0");
-  return `${date.getFullYear()}-${month_number}`;
-}
-
-// Today as text: "2026-12-16" (the format saved in paidAt and receivedAt)
-export function getTodayText() {
-  const today = new Date();
-  const day_number = String(today.getDate()).padStart(2, "0"); // 5 -> "05"
-  return `${getMonthKey(today)}-${day_number}`;
-}
-
-// The month of a date text: "2026-12-16" -> "2026-12"
-export function getMonthOfDate(date_text) {
-  return date_text.slice(0, 7);
-}
-
-// Day and month of a saved date, to show on screen:
-// getDayAndMonth("2026-12-05") -> { day: "05", month: "12" }
-export function getDayAndMonth(date_text) {
-  const date_parts = date_text.split("-"); // ["2026", "12", "05"]
-  return { day: date_parts[2], month: date_parts[1] };
-}
-
-// Move a month forward or back: addMonths("2026-12", 1) -> "2027-01"
-export function addMonths(month, months_to_add) {
-  const [year, month_number] = month.split("-").map(Number);
-  return getMonthKey(new Date(year, month_number - 1 + months_to_add, 1));
-}
-
-// Nice name for the screen: "2026-12" -> "December 2026"
-// The language comes from common.locale in the properties file.
-export function getMonthName(month) {
-  const [year, month_number] = month.split("-").map(Number);
-  const month_name = new Date(year, month_number - 1, 1).toLocaleString(
-    getText("common.locale"),
-    { month: "long" },
-  );
-  // "dezembro" -> "Dezembro" (Portuguese months start in lower case)
-  const first_letter = month_name.charAt(0).toUpperCase();
-  return `${first_letter}${month_name.substring(1)} ${year}`;
-}
+import { getMonthKey } from "./Dates.js";
 
 // ---------- Payments ----------
 
@@ -106,6 +61,28 @@ export function getServiceAmount(service) {
   );
 }
 
+// What a service costs per month, on average over a year:
+// 120 € paid only in March and September -> 240 € a year -> 20 € per month
+export function getAverageMonthAmount(service) {
+  const months_per_year = service.dueMonths.length || 12; // [] = every month
+  return (getServiceAmount(service) * months_per_year) / 12;
+}
+
+// Does this service show in "This month" in that month ("2026-03")?
+// Yes when it is due, or when it already has a payment there
+// (so changing the months of a service never hides something you paid).
+function isShownInMonth(app_data, service, month) {
+  const month_number = Number(month.split("-")[1]);
+  const is_due =
+    service.dueMonths.length === 0 || service.dueMonths.includes(month_number);
+  return (
+    is_due ||
+    app_data.payments.some(
+      (payment) => payment.serviceId === service.id && payment.month === month,
+    )
+  );
+}
+
 // Subservices of a service ordered by the day they are paid.
 // [...list] makes a copy first, because sort() changes the list it is used on.
 export function getSortedSubservices(service) {
@@ -150,7 +127,7 @@ function getActiveMembers(service, month) {
 
 // ---------- "This month" screen ----------
 
-// Every service with its subservices and their payment (if any) in a month,
+// Every service of a month, with its subservices, their payment (if any)
 // and the people who pay you back, ordered by due day.
 // Returns {
 //   rows: [{ service, parts: [{ subservice, payment, amount }], amount, paidCount,
@@ -161,7 +138,10 @@ function getActiveMembers(service, month) {
 // shares = what the people should give you back; received = what they already gave.
 // realCost = what the service really costs you: amount - shares.
 export function getMonthStatus(app_data, month) {
-  const rows = sortByDueDay(app_data.services).map((service) => {
+  const month_services = app_data.services.filter((service) =>
+    isShownInMonth(app_data, service, month),
+  );
+  const rows = sortByDueDay(month_services).map((service) => {
     const parts = getSortedSubservices(service).map((subservice) => {
       const payment = getPayment(app_data, service.id, subservice.id, month);
       return {
@@ -295,19 +275,4 @@ export function getMonthReceipts(app_data, month) {
   );
 
   return [...received_rows, ...owed_rows];
-}
-
-// ---------- Money format ----------
-
-// 698.99 -> "698,99" (format from common.locale)
-export function formatAmount(amount) {
-  return amount.toLocaleString(getText("common.locale"), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
-// 698.99 -> "698,99 €" (format from common.money)
-export function formatMoney(amount) {
-  return getText("common.money", formatAmount(amount));
 }

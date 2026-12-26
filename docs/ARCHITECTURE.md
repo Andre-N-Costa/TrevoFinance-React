@@ -71,6 +71,10 @@ type in the form
   ServiceForm: onChange -> setName / setSubservices / setMembers
     -> only the state of the form changes; the saved data does not
 
+tap a month in the form
+  MonthPicker: onMonthTap(3) -> onDueMonthsChange([..., 3])  (or without it, if it was chosen)
+  ServiceForm: setDueMonths(...) -> saved as service.dueMonths ([] = every month)
+
 tap Save
   ServiceForm: findError() -> a problem? show it in red and stop
     -> onSave(form_service)
@@ -84,6 +88,7 @@ tap Delete
 
 "This month" is drawn
   MonthScreen: getMonthStatus(app_data, shown_month) -> rows + totals
+    isShownInMonth: only services due in that month (dueMonths), or already paid in it
     -> one <ServiceCard> per row: to pay first, paid at the end
 
 tap a card (or one payment inside it)
@@ -142,6 +147,17 @@ caches starting with `TrevoFinance-React-`.
 Installed on the iPhone, `#root` is `100lvh` tall instead of `100dvh` (Styles.css):
 iOS leaves the clock area out of `100dvh`, and there was an empty strip below the tab bar.
 
+## Where does a function go?
+
+| What it does | File |
+| --- | --- |
+| Makes text to show on screen (money, dates, names) | `src/TextFormat.js` |
+| Works with dates and months | `src/Dates.js` |
+| Math and questions about the data (totals, overdue, order) | `src/Calculations.js` |
+| Changes the data | `src/DataChanges.js` |
+| Reads or saves the data | `src/Storage.js` |
+| Only makes sense inside one component | in the file of that component |
+
 ## Files
 
 | File | Role |
@@ -160,16 +176,19 @@ iOS leaves the clock area out of `100dvh`, and there was an empty strip below th
 | `src/components/TopBar.jsx` | Coloured bar at the top, always in place: the title of the active tab and up to two buttons |
 | `src/components/TotalsCard.jsx` | White card with the totals of a screen, each one with its name |
 | `src/components/ServiceForm.jsx` | Form to add/edit/delete a service; keeps what you type in its own state |
+| `src/components/MonthPicker.jsx` | The 12 months of the service form; the parent keeps the chosen ones (`due_months`) |
 | `src/components/AmountInput.jsx` | ATM-style money field; the parent keeps the value, in cents |
 | `src/components/ServiceCard.jsx` | Card of one service in "This month": status, payments and people |
 | `src/components/PaymentForm.jsx` | Form to mark as paid, change the amount or undo |
 | `src/components/DirectDebitIcon.jsx` | The direct debit icon: arrows in a purple circle |
 | `src/screens/MonthScreen.jsx` | "This month": totals and cards; keeps `open_payment` |
-| `src/screens/ServicesScreen.jsx` | List of services and the form (`editing_id`, which one is open, is in App) |
+| `src/screens/ServicesScreen.jsx` | Average cost per month, list of services and the form (`editing_id`, which one is open, is in App) |
 | `src/screens/HistoryScreen.jsx` | "History": total per month; keeps `opened_month` |
 | `src/screens/SettingsScreen.jsx` | "Settings": theme, colour, language, backup, delete data, version |
 | `src/DataChanges.js` | `addService` / `updateService` / `deleteService`, `markPaid` / `unmarkPaid`, `markReceived` / `unmarkReceived`: return a new `app_data`, never change the old one |
-| `src/Calculations.js` | Math on the data (`getMonthStatus`, `getHistory`...), months and money format; never saves or draws |
+| `src/Calculations.js` | Math on the data (`getMonthStatus`, `getHistory`, `isOverdue`...); never saves, draws or makes text |
+| `src/Dates.js` | Dates and months as saved in the data (`getMonthKey`, `getTodayText`, `addMonths`...) |
+| `src/TextFormat.js` | Values turned into text for the screen: money, month names, dates, service names (`formatMoney`, `getMonthName`, `getDateText`...) |
 | `src/Storage.js` | `loadData` / `saveData` / `convertOldData`; key `"trevofinance-react-data"` (separate from the real app) |
 | `src/hooks/UseAppData.js` | Hook: `app_data` state, saved on every change |
 | `src/hooks/UseSettings.js` | Hook: `settings` state; `changeSetting` applies and saves |

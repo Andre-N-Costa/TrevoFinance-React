@@ -5,13 +5,16 @@
 import { useState } from "react";
 import TotalsCard from "../components/TotalsCard.jsx";
 import {
-  formatMoney,
-  getDayAndMonth,
   getHistory,
-  getMonthName,
   getMonthPayments,
   getMonthReceipts,
 } from "../Calculations.js";
+import {
+  formatMoney,
+  getDateText,
+  getFullName,
+  getMonthName,
+} from "../TextFormat.js";
 import { getText } from "../TextProperties.js";
 
 export default function HistoryScreen({ app_data }) {
@@ -130,18 +133,4 @@ function DetailRow({ name, status_text, amount_text, is_owed }) {
       <span className="amount">{amount_text}</span>
     </div>
   );
-}
-
-// "Electricity", or "Home insurance · 1st instalment" when there is a second name.
-function getFullName(service_name, second_name) {
-  const main_name = service_name || getText("history.deleted_service");
-  return second_name
-    ? getText("common.subservice_name", main_name, second_name)
-    : main_name;
-}
-
-// getDateText("history.payment_date", "2026-12-05") -> "paid on 05/12"
-function getDateText(text_key, date_text) {
-  const date = getDayAndMonth(date_text);
-  return getText(text_key, date.day, date.month);
 }
