@@ -4,11 +4,8 @@
 
 import { useState } from "react";
 import TotalsCard from "../components/TotalsCard.jsx";
-import {
-  getHistory,
-  getMonthPayments,
-  getMonthReceipts,
-} from "../Calculations.js";
+import { getHistory } from "../Calculations.js";
+import { getMonthPayments, getMonthReceipts } from "../DataSearch.js";
 import {
   formatMoney,
   getDateText,

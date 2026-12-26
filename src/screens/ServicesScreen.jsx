@@ -3,12 +3,9 @@
 
 import ServiceForm from "../components/ServiceForm.jsx";
 import TotalsCard from "../components/TotalsCard.jsx";
-import {
-  getAverageMonthAmount,
-  getServiceAmount,
-  sortByDueDay,
-} from "../Calculations.js";
+import { getAverageMonthAmount, getServiceAmount } from "../Calculations.js";
 import { addService, updateService, deleteService } from "../DataChanges.js";
+import { getActiveServices, sortByDueDay } from "../DataSearch.js";
 import { formatMoney, getDaysText, getMonthsText } from "../TextFormat.js";
 import { getText } from "../TextProperties.js";
 
@@ -21,7 +18,7 @@ export default function ServicesScreen({
   setEditingId,
   is_form_open,
 }) {
-  const services = sortByDueDay(app_data.services);
+  const services = sortByDueDay(getActiveServices(app_data));
   const editing_service =
     services.find((service) => service.id === editing_id) || null;
 

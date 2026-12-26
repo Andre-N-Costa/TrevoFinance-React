@@ -14,6 +14,7 @@ import {
   unmarkPaid,
   unmarkReceived,
 } from "../DataChanges.js";
+import { getActiveServices } from "../DataSearch.js";
 import { formatMoney, getFullName } from "../TextFormat.js";
 import { getText } from "../TextProperties.js";
 
@@ -119,7 +120,9 @@ export default function MonthScreen({ app_data, setAppData, shown_month }) {
       {month_status.rows.length === 0 && (
         <p className="card muted">
           {getText(
-            app_data.services.length === 0 ? "month.empty" : "month.nothing_due",
+            getActiveServices(app_data).length === 0
+              ? "month.empty"
+              : "month.nothing_due",
           )}
         </p>
       )}

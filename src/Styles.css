@@ -208,8 +208,8 @@ button, input { font-family: inherit; }
   scroll-snap-align: start;
   scroll-snap-stop: always; /* one swipe = one screen, never skip one */
   overflow-y: auto;          /* each screen scrolls up/down on its own */
-  padding: 16px 16px 24px;
-  scroll-padding-top: 16px; /* space above a form that opens */
+  padding: 10px 4px 24px;
+  scroll-padding-top: 10px; /* space above a form that opens */
 }
 
 /* The totals of a screen, side by side (TotalsCard.jsx) */
@@ -219,18 +219,26 @@ button, input { font-family: inherit; }
 .totals strong { display: block; margin-top: 2px; font-size: 19px; color: var(--text); }
 .totals p:first-child strong { color: var(--accent); }
 
-/* A white rounded box, used by every screen */
-.card {
-  background: var(--card);
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 12px;
+/* A white box with the drawn frame, used by every screen */
+.card { padding: 16px; margin-bottom: 8px; } /* padding = space between the frame and the content */
+.card.totals { padding: 16px 8px; } /* room for 3 long amounts */
+
+/* The frame of every card (src/art/CardFrameSmall.png, 360 x 360). CSS cuts the
+   drawing in 9 pieces: the 4 corners (72px each) keep their shape, the 4 sides are
+   repeated as many whole times as fit (round) and the middle is empty.
+     72 = size of a corner in the image    22px = its size on the screen
+   The white part starts at the line of the frame, 12px from the edge. */
+.card, .month_card {
+  border: 12px solid transparent;
+  border-image: url("./art/CardFrameSmall.png") 72 / 22px round;
+  border-radius: 20px;
+  background: var(--card) padding-box;
 }
 
 .muted { color: var(--muted); }
 
 /* ---------- Lists (one row per service) ---------- */
-.list { padding: 0 16px; display: flow-root; }
+.list { padding: 4px 16px; display: flow-root; }
 .list p { margin: 16px 0; }
 
 .row {
@@ -395,8 +403,8 @@ input {
   /* "dense": a small card moves up into the empty half next to the
      previous small card, so two small cards always sit side by side */
   grid-auto-flow: dense;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 6px 2px;
+  margin-bottom: 8px;
 }
 .month_cards > p { grid-column: 1 / -1; margin: 0; }
 
@@ -405,18 +413,15 @@ input {
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  padding: 12px;
-  border: none;
-  border-radius: 14px;
-  background: var(--card);
+  padding: 14px; /* space between the frame and the content */
   color: var(--text);
   font-size: 16px;
   text-align: left;
 }
 .month_card.wide { grid-column: 1 / -1; }
 
-/* Paid cards: no fill, only a thin line, grey amount */
-.month_card.paid { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+/* Paid cards: no fill, only the frame, grey amount */
+.month_card.paid { background: none; }
 .month_card.paid .card_amount { color: var(--muted); }
 
 /* Title part of a wide card (a button when it has one payment) */
@@ -435,7 +440,7 @@ input {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
   min-height: 24px; /* same height with or without the direct debit icon */
   margin-bottom: 4px;
 }
@@ -453,9 +458,9 @@ input {
 .chip {
   flex: 0 1 auto;
   min-width: 0;
-  padding: 2px 8px;
+  padding: 2px 6px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px; /* so the longest one fits next to the direct debit icon */
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;

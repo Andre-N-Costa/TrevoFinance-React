@@ -2,7 +2,7 @@
 // (money, months, dates and names).
 // The words come from the .properties files, with getText.
 
-import { getSortedSubservices } from "./Calculations.js";
+import { getSortedSubservices } from "./DataSearch.js";
 import { getText } from "./TextProperties.js";
 
 // ---------- Money ----------

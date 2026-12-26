@@ -13,12 +13,12 @@ const default_settings = { theme: "light", accentColor: "pink", language: "pt" }
 // The colours you can choose. The name is also the text key
 // (settings.color_<name>) and the value is the colour itself.
 export const accent_colors = {
-  blue: "#0a84ff",
-  green: "#34c759",
-  purple: "#5e5ce6",
-  orange: "#ff9f0a",
-  pink: "#ff2d55",
-  teal: "#30b0c7",
+  // blue: "#0a84ff",
+  // green: "#34c759",
+  // purple: "#5e5ce6",
+  // orange: "#ff9f0a",
+  pink: "#ff6666",
+  // teal: "#30b0c7",
 };
 
 export const themes = ["auto", "light", "dark"];

@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import AmountInput from "./AmountInput.jsx";
 import MonthPicker from "./MonthPicker.jsx";
-import { getSortedSubservices } from "../Calculations.js";
+import { getSortedSubservices } from "../DataSearch.js";
 import { getText } from "../TextProperties.js";
 
 // Every payment and person in the form needs a "key", so React knows which

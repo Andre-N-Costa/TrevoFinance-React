@@ -54,6 +54,7 @@ export function addService(app_data, form_service) {
   const new_service = {
     id: createId("s"),
     name: form_service.name,
+    isActive: true,
     isDirectDebit: form_service.isDirectDebit,
     dueMonths: form_service.dueMonths,
     subservices: buildSubservices(form_service.subservices),
@@ -99,26 +100,13 @@ export function updateService(app_data, service_id, form_service) {
   };
 }
 
-// Removes the service. Its old payments and receipts stay, with a copy
-// of its names, so History is not changed.
+// "Deletes" the service: it stays saved, with isActive false, so the months
+// where it was paid still show it. The other months and "Services" do not.
 export function deleteService(app_data, service_id) {
-  const old_service = app_data.services.find(
-    (service) => service.id === service_id,
-  );
-  if (!old_service) return app_data;
-
   return {
     ...app_data,
-    services: app_data.services.filter((service) => service.id !== service_id),
-    payments: keepNamesInPayments(
-      app_data.payments,
-      old_service,
-      old_service.subservices,
-    ),
-    receipts: app_data.receipts.map((receipt) =>
-      receipt.serviceId === service_id
-        ? { ...receipt, serviceName: old_service.name }
-        : receipt,
+    services: app_data.services.map((service) =>
+      service.id === service_id ? { ...service, isActive: false } : service,
     ),
   };
 }

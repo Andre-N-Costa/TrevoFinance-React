@@ -83,11 +83,11 @@ tap Save
 
 tap Delete
   ServicesScreen: confirm -> deleteService(app_data, editing_id) -> setAppData(...)
-    old payments stay, with a copy of the service name
+    the service stays saved, with isActive: false (see "Deleted services")
 
 "This month" is drawn
   MonthScreen: getMonthStatus(app_data, shown_month) -> rows + totals
-    isShownInMonth: only services due in that month (dueMonths), or already paid in it
+    getMonthServices: active services due in that month (dueMonths), or anything already paid in it
     -> one <ServiceCard> per row: to pay first, paid at the end
 
 tap a card (or one payment inside it)
@@ -146,13 +146,27 @@ caches starting with `TrevoFinance-React-`.
 Installed on the iPhone, `#root` is `100lvh` tall instead of `100dvh` (Styles.css):
 iOS leaves the clock area out of `100dvh`, and there was an empty strip below the tab bar.
 
+## Deleted services
+
+Deleting a service only changes `isActive` to `false`: it stays in `app_data.services`, so every
+month can still find it.
+
+| Service | "This month" | "Services" and its average |
+| --- | --- | --- |
+| `isActive: true` | the months in `dueMonths`, and any month where it was paid | yes |
+| `isActive: false` | only the months where it was paid (or money was received) | no |
+
+In a month where the service is no longer expected (deleted, or moved to other months), only the
+payments that were made are shown (`getMonthSubservices`), so nothing is left "to pay".
+
 ## Where does a function go?
 
 | What it does | File |
 | --- | --- |
 | Makes text to show on screen (money, dates, names) | `src/TextFormat.js` |
 | Works with dates and months | `src/Dates.js` |
-| Math and questions about the data (totals, overdue, order) | `src/Calculations.js` |
+| Finds, filters or sorts the data | `src/DataSearch.js` |
+| Math on the data (totals, averages, is it late) | `src/Calculations.js` |
 | Changes the data | `src/DataChanges.js` |
 | Reads or saves the data | `src/Storage.js` |
 | Only makes sense inside one component | in the file of that component |
@@ -164,14 +178,14 @@ iOS leaves the clock area out of `100dvh`, and there was an empty strip below th
 | `index.html` | Page with `<div id="root">`; loads `src/Main.jsx` |
 | `vite.config.js` | Vite settings; `base` = path on GitHub Pages; puts the service worker in `dist/` |
 | `.github/workflows/deploy.yml` | Builds and publishes on every push to main |
-| `public/` | `manifest.json` and icons (install on the iPhone); copied to `dist/` as they are |
+| `public/` | `manifest.json` and the app icon in 3 sizes (`icons/icon-180.png`, `icon-192.png`, `icon-512.png`, made from `src/art/TrevoFinanceIcon.png`, without transparency); copied to `dist/` as they are |
 | `.vscode/launch.json` | VS Code Run button (F5): starts the app server (Vite), then opens the app (Windows: Edge; Linux: default browser) |
 | `src/Main.jsx` | Applies the settings, starts React, registers the service worker |
 | `src/App.jsx` | The `tabs` array (see "Tabs"); keeps `active_tab_index`, `app_data`, `settings`, `today_text`, and what the top bar buttons change: `shown_month`, `editing_id` |
 | `src/components/SwipeScreens.jsx` | Sideways scroll with snap; calls `onTabInView` |
 | `src/components/TabBar.jsx` | Bar at the bottom, one button per tab; calls `onTabTap` |
 | `src/components/Icon.jsx` | The SVG icons, only one now: `<Icon name="refresh" />`, in the direct debit mark. From [SVG Repo](https://www.svgrepo.com/) (made by Iconsax, MIT License) |
-| `src/art/` | Coloured drawings made by André. The app uses the `...Small.png` copies (108 x 108, shown at 36 px): `TabThisMonthSmall.png` (from `TabThisMonth-v3.png`), `TabHistorySmall.png`, `TabServicesSmall.png` and `TabSettingsSmall.png`. The others are originals, not in the built app |
+| `src/art/` | Coloured drawings made by André. The app uses the `...Small.png` copies (108 x 108, shown at 36 px): `TabThisMonthSmall.png` (from `TabThisMonth-v3.png`), `TabHistorySmall.png`, `TabServicesSmall.png` and `TabSettingsSmall.png`. `CardFrameSmall.png` (360 x 360, from `portrait.png`) is the frame of every card: `border-image` in `Styles.css`, next to `.card`. The others are originals, not in the built app |
 | `src/components/TopBar.jsx` | Coloured bar at the top, always in place: the title of the active tab and up to two buttons |
 | `src/components/TotalsCard.jsx` | White card with the totals of a screen, each one with its name |
 | `src/components/ServiceForm.jsx` | Form to add/edit/delete a service; keeps what you type in its own state |
@@ -185,7 +199,8 @@ iOS leaves the clock area out of `100dvh`, and there was an empty strip below th
 | `src/screens/HistoryScreen.jsx` | "History": total per month; keeps `opened_month` |
 | `src/screens/SettingsScreen.jsx` | "Settings": theme, colour, language, backup, delete data, version |
 | `src/DataChanges.js` | `addService` / `updateService` / `deleteService`, `markPaid` / `unmarkPaid`, `markReceived` / `unmarkReceived`: return a new `app_data`, never change the old one |
-| `src/Calculations.js` | Math on the data (`getMonthStatus`, `getHistory`, `isOverdue`...); never saves, draws or makes text |
+| `src/DataSearch.js` | Finds, filters and sorts the data (`getActiveServices`, `getMonthServices`, `getPayment`, `sortByDueDay`...); never changes it |
+| `src/Calculations.js` | Math on the data (`getMonthStatus`, `getHistory`, `isOverdue`...); uses `DataSearch.js`; never saves, draws or makes text |
 | `src/Dates.js` | Dates and months as saved in the data (`getMonthKey`, `getTodayText`, `addMonths`...) |
 | `src/TextFormat.js` | Values turned into text for the screen: money, month names, dates, service names (`formatMoney`, `getMonthName`, `getDateText`...) |
 | `src/Storage.js` | `loadData` / `saveData` / `convertOldData`; key `"trevofinance-react-data"` (separate from the real app) |
