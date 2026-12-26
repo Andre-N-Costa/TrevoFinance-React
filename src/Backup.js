@@ -6,7 +6,7 @@
 //
 // Backups from the original app (FinanceApp) have the same format.
 
-import { getTodayText } from "./Calculations.js";
+import { getTodayText } from "./Dates.js";
 import { convertOldData } from "./Storage.js";
 
 // Creates the backup file and lets you save it.

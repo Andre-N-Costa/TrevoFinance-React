@@ -8,7 +8,7 @@ import { getText, setTextLanguage } from "./TextProperties.js";
 
 const settings_key = "trevofinance-react-settings";
 
-const default_settings = { theme: "auto", accentColor: "blue", language: "pt" };
+const default_settings = { theme: "light", accentColor: "pink", language: "pt" };
 
 // The colours you can choose. The name is also the text key
 // (settings.color_<name>) and the value is the colour itself.

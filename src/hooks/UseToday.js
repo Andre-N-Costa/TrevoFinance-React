@@ -5,7 +5,7 @@
 // so "overdue" and the current month are always right.
 
 import { useEffect, useState } from "react";
-import { getTodayText } from "../Calculations.js";
+import { getTodayText } from "../Dates.js";
 
 export default function useToday() {
   const [today_text, setTodayText] = useState(getTodayText);

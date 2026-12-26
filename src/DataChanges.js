@@ -8,7 +8,7 @@
 //
 // { ...service, name: "Electricity" } = a copy of service, with another name.
 
-import { getMonthKey, getTodayText } from "./Calculations.js";
+import { getMonthKey, getTodayText } from "./Dates.js";
 
 // A unique id, e.g. "s1734360000000-0" for a service.
 // extra_number keeps ids different when several are made at the same moment.
@@ -20,7 +20,7 @@ function createId(prefix, extra_number = 0) {
 
 // What the form gives us (form_service):
 // {
-//   name, isDirectDebit,
+//   name, isDirectDebit, dueMonths,
 //   subservices: [{ id, name, amount, dueDay }],
 //   members: [{ id, name, share }]
 // }
@@ -55,6 +55,7 @@ export function addService(app_data, form_service) {
     id: createId("s"),
     name: form_service.name,
     isDirectDebit: form_service.isDirectDebit,
+    dueMonths: form_service.dueMonths,
     subservices: buildSubservices(form_service.subservices),
     members: buildMembers(form_service.members, []),
   };
@@ -71,6 +72,7 @@ export function updateService(app_data, service_id, form_service) {
     ...old_service,
     name: form_service.name,
     isDirectDebit: form_service.isDirectDebit,
+    dueMonths: form_service.dueMonths,
     subservices: buildSubservices(form_service.subservices),
     members: buildMembers(form_service.members, old_service.members),
   };

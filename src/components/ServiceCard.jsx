@@ -13,7 +13,9 @@
 //   Your real cost 199,00 € · 3,00 € still to receive
 
 import DirectDebitIcon from "./DirectDebitIcon.jsx";
-import { formatMoney, getDayAndMonth, isOverdue } from "../Calculations.js";
+import Icon from "./Icon.jsx";
+import { isOverdue } from "../Calculations.js";
+import { formatMoney, getDateText } from "../TextFormat.js";
 import { getText } from "../TextProperties.js";
 
 // row: one row of getMonthStatus() (see Calculations.js).
@@ -142,9 +144,8 @@ function Members({ row, onMemberTap }) {
 function getPartStatus(part, month) {
   const { subservice, payment } = part;
   if (payment) {
-    const paid_date = getDayAndMonth(payment.paidAt);
     return {
-      text: getText("month.payment_date", paid_date.day, paid_date.month),
+      text: getDateText("month.payment_date", payment.paidAt),
       class_name: "paid",
     };
   }

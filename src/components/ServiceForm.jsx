@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import AmountInput from "./AmountInput.jsx";
+import MonthPicker from "./MonthPicker.jsx";
 import { getSortedSubservices } from "../Calculations.js";
 import { getText } from "../TextProperties.js";
 
@@ -66,6 +67,7 @@ export default function ServiceForm({ service, onSave, onCancel, onDelete }) {
   const [members, setMembers] = useState(() =>
     service ? service.members.map(buildMemberFields) : [],
   );
+  const [due_months, setDueMonths] = useState(service ? service.dueMonths : []);
   const [error_text, setErrorText] = useState("");
   const form_ref = useRef(null);
 
@@ -109,6 +111,7 @@ export default function ServiceForm({ service, onSave, onCancel, onDelete }) {
     onSave({
       name: name.trim(),
       isDirectDebit: is_direct_debit,
+      dueMonths: due_months,
       subservices: subservices.map((subservice) => ({
         id: subservice.id,
         name: has_many_subservices ? subservice.name.trim() : "",
@@ -136,6 +139,8 @@ export default function ServiceForm({ service, onSave, onCancel, onDelete }) {
           required
         />
       </label>
+
+      <MonthPicker due_months={due_months} onDueMonthsChange={setDueMonths} />
 
       {/* One group of fields per payment */}
       {subservices.map((subservice, subservice_index) => (

@@ -11,7 +11,7 @@
 //
 //   <AmountInput cents={cents} onCentsChange={setCents} />
 
-import { formatAmount } from "../Calculations.js";
+import { formatAmount } from "../TextFormat.js";
 
 const max_digits = 9; // up to 9 999 999,99 €
 
