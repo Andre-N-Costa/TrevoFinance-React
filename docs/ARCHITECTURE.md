@@ -18,7 +18,7 @@ index.html
                  ├─ <SwipeScreens>  4 <section> side by side
                  │    └─ <MonthScreen> <HistoryScreen> <ServicesScreen> <SettingsScreen>
                  │         each one starts with a <TotalsCard>, except Settings
-                 └─ <TabBar>        4 buttons at the bottom, each with an <Icon> or an image
+                 └─ <TabBar>        4 buttons at the bottom, each with its drawing
 ```
 
 ## React in one line
@@ -37,9 +37,8 @@ its name, icon, screen and, if it needs them, its own title and buttons for the 
 - Remove a tab: delete its item (and its screen's import, no longer used).
 - Reorder: move its item. The app opens on the first one.
 - Add a tab: create the screen, import it in `App.jsx`, add an item. Its name goes in both
-  `.properties` files, and its icon in `Icon.jsx` if it is a new one.
-- Icon: `icon_name` is a drawing of `Icon.jsx` (one colour, the main one when active).
-  `icon_image` is used instead for a coloured picture: put the PNG in `src/art/`, import it in
+  `.properties` files, and its drawing in `src/art/`.
+- Drawing (`icon_image`): put the PNG (108 x 108) in `src/art/`, import it in
   `App.jsx`. `TabBar` shows it in colour when the tab is active, grey and faded when it isn't.
   In dark mode it gets a thin white outline (`--image-outline` in `Styles.css`), so dark lines can be seen.
 - The icon of the active tab grows and the others shrink: `transform: scale` in `Styles.css`,
@@ -155,8 +154,8 @@ iOS leaves the clock area out of `100dvh`, and there was an empty strip below th
 | `src/App.jsx` | The `tabs` array (see "Tabs"); keeps `active_tab_index`, `app_data`, `settings`, `today_text`, and what the top bar buttons change: `shown_month`, `editing_id` |
 | `src/components/SwipeScreens.jsx` | Sideways scroll with snap; calls `onTabInView` |
 | `src/components/TabBar.jsx` | Bar at the bottom, one button per tab; calls `onTabTap` |
-| `src/components/Icon.jsx` | Every icon: `<Icon name="folder" />`. They come from [SVG Repo](https://www.svgrepo.com/) (made by Iconsax, MIT License) |
-| `src/art/` | Coloured drawings made by André. The app uses the `...Small.png` copies (108 x 108, shown at 36 px): `TabThisMonthSmall.png` (from `TabThisMonth-v2.png`) and `TabHistorySmall.png` (from `TabHistory.png`). The others are originals, not in the built app |
+| `src/components/Icon.jsx` | The SVG icons, only one now: `<Icon name="refresh" />`, in the direct debit mark. From [SVG Repo](https://www.svgrepo.com/) (made by Iconsax, MIT License) |
+| `src/art/` | Coloured drawings made by André. The app uses the `...Small.png` copies (108 x 108, shown at 36 px): `TabThisMonthSmall.png` (from `TabThisMonth-v3.png`), `TabHistorySmall.png`, `TabServicesSmall.png` and `TabSettingsSmall.png`. The others are originals, not in the built app |
 | `src/components/TopBar.jsx` | Coloured bar at the top, always in place: the title of the active tab and up to two buttons |
 | `src/components/TotalsCard.jsx` | White card with the totals of a screen, each one with its name |
 | `src/components/ServiceForm.jsx` | Form to add/edit/delete a service; keeps what you type in its own state |

@@ -155,9 +155,7 @@ button, input { font-family: inherit; }
 }
 .tab_bar button.active { color: var(--accent); font-weight: 600; }
 
-/* The icon, above the name */
-.tab_bar .icon { display: block; width: 26px; height: 26px; margin: 0 auto 2px; }
-/* A coloured drawing (icon_image): in colour when its tab is active, grey and faded when it isn't */
+/* The drawing (icon_image), above the name: in colour when its tab is active, grey and faded when it isn't */
 .tab_bar .tab_image {
   display: block;
   width: 36px;
@@ -172,8 +170,8 @@ button, input { font-family: inherit; }
 
 /* The icon of the active tab is bigger than the others. scale() only changes
    how it is drawn, so the bar keeps its height. Delete this block to turn it off. */
-.tab_bar .icon, .tab_bar .tab_image { transform: scale(0.85); transition: transform 0.2s; }
-.tab_bar .active .icon, .tab_bar .active .tab_image { transform: scale(1.1); }
+.tab_bar .tab_image { transform: scale(0.85); transition: transform 0.2s; }
+.tab_bar .active .tab_image { transform: scale(1.1); }
 
 /* ---------- Icons (Icon.jsx) ---------- */
 /* As tall as the text next to it. currentColor = the colour of that text */

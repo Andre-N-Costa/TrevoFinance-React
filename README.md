@@ -65,7 +65,7 @@ src/
     SwipeScreens.jsx       screens side by side, swipe to change
     TopBar.jsx             coloured bar at the top: the title of the tab
     TabBar.jsx             bar at the bottom: one button per tab
-    Icon.jsx               every icon of the app
+    Icon.jsx               the SVG icons (now only the direct debit one)
     TotalsCard.jsx         white card with the totals of a screen
     ServiceForm.jsx        form to add, edit or delete a service
     AmountInput.jsx        money field: type only digits
@@ -85,12 +85,13 @@ src/
 
 ## Icons
 
-The icons inside the app come from [SVG Repo](https://www.svgrepo.com/).
-They were made by [Iconsax](https://github.com/lusaxweb/iconsax) and are free
-to use (MIT License).
+The icons of the tab bar are drawings made by André. They are in
+`src/art/`: the big ones are the originals, and the app uses the small copies
+(`...Small.png`, 108 x 108). Each tab chooses its drawing in `src/App.jsx`.
 
-They are all in `src/components/Icon.jsx`. To add one, copy its `<path>` lines
-there with a new name, then use it anywhere: `<Icon name="folder" />`.
+The direct debit icon is the only other one, in `src/components/Icon.jsx`. It comes
+from [SVG Repo](https://www.svgrepo.com/), made by
+[Iconsax](https://github.com/lusaxweb/iconsax), free to use (MIT License).
 
 ## Font
 

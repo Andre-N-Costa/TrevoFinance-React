@@ -2,7 +2,6 @@
 // Theme, colour and language, plus the backup and delete data cards.
 
 import { useRef, useState } from "react";
-import Icon from "../components/Icon.jsx";
 import { exportBackupFile, readBackupFile } from "../Backup.js";
 import { accent_colors, languages, themes } from "../Settings.js";
 import { createEmptyData } from "../Storage.js";
@@ -130,9 +129,7 @@ function BackupCard({ app_data, setAppData }) {
 
   return (
     <div className="card backup">
-      <h2>
-        <Icon name="folder" /> {getText("backup.title")}
-      </h2>
+      <h2>{getText("backup.title")}</h2>
       <p className="muted">{getText("backup.explanation")}</p>
       <button className="secondary" type="button" onClick={onExport}>
         {getText("backup.export")}

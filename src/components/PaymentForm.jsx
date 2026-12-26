@@ -3,7 +3,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import AmountInput from "./AmountInput.jsx";
-import Icon from "./Icon.jsx";
 import { getText } from "../TextProperties.js";
 
 export default function PaymentForm({
@@ -52,7 +51,6 @@ export default function PaymentForm({
       )}
 
       <button className="primary" type="submit">
-        <Icon name="money_send" />{" "}
         {getText(is_paid ? "common.save" : "month.confirm")}
       </button>
       <button className="secondary" type="button" onClick={onCancel}>
